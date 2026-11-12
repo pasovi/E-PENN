@@ -127,3 +127,24 @@ Six times more training heads do not change the transfer: the body still collaps
 direction because the 100 training heads need nothing else, and the new heads fail in the same way.
 What the transfer needs is time variation in the latent, which more constant-heading training ICs
 cannot provide.
+
+## Loss histories of the two baseline transfers (`tl_losses.py`, 12 Nov 2026)
+
+`tl.py` did not record the losses, so `tl_losses.py` re-runs `D1_grid1024_seed0` and `D4_grid1024_seed0` with the
+same seeds and protocols (the final capture fractions reproduce the stored ones exactly: 90.9 % / 0 % and
+87.2 % / 16.2 %) and evaluates every 10 iterations the per-head loss terms, averaged over all new heads, over
+the capturable and over the uncapturable ones, plus the fraction of heads captured. Outputs:
+`results/<tag>_losses.npz`, `figs/TL_losses_T2.pdf`.
+
+```bash
+python3 torch_actor/transfer_learning/tl_losses.py
+```
+
+On the D1 body the transfer converges: after the warm-up (in which the pursuer heads catch everything, the
+evader heads being still random) the evader heads of the uncapturable ICs escape within the first Adam cycle
+(captured fraction 100 % → 0 % by gradient step 20,000) and both losses are flat from the first Adam reset on
+(L_P = 8.59, L_E = −5.24). On the D4 body, at its ten times lower learning rates, the transfer is **not
+converged at 14,000 iterations**: the fraction of uncapturable heads still captured falls steadily
+(about 38 % → 28 % → 22 % → 16 % at the four Adam cycles) and is still decreasing at the end, with L_P on the
+uncapturable heads still rising. The 66 uncapturable captures reported above are therefore unfinished evader
+heads, not a fixed point; the capturable side (87 %) is flat over the last cycle.
