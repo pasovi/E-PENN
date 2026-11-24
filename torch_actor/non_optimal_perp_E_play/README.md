@@ -109,4 +109,4 @@ never commits to circling.
 - 64 time steps of 0.0625 against capture times of 0.27 to 1.11: a head is in play for 5 to 18 steps. The reference
   capture time is the analytic one; the discretisation error of the rollout is 0.5 %.
 - "Late" is T_c > 1.05 × optimum; the image caught is read off the lifted paths at capture.
-- Not done: transfer learning onto these bodies, d ≥ 3 training, and the feedback policies (point 3).
+- Not done: transfer learning onto these bodies and d ≥ 3 training. The feedback policies (point 3) are in [`feedback/`](feedback/README.md).
