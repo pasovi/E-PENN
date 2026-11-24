@@ -99,7 +99,7 @@ def heat(c, title, path):
     ax.set_xticks([0, 1]); ax.set_xticklabels(["captured", "escaped"]); ax.set_yticks([0, 1])
     ax.set_yticklabels([f"capturable\n(n = {M[0].sum()})", f"uncapturable\n(n = {M[1].sum()})"])
     ax.set_xlabel("outcome of the trained pair"); ax.set_ylabel("ground truth ($|\\Delta_0| \\leq R$)")
-    ax.set_title(title, fontsize=9)
+    ax.set_title(title, fontsize=8)
     fig.tight_layout(); fig.savefig(path, bbox_inches="tight"); plt.close(fig)
 
 
