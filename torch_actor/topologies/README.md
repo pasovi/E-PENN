@@ -100,6 +100,9 @@ with 500 ICs uniform inside the capturable shell per dimension, 3 head seeds (`c
 12.1 / 6.4 / 3.4 % on T² / T³ / T⁴ (44 % on S¹) and the same verdict: dimension term p = 0.51, the error rate at fixed
 image margin is one curve, the drop with d is the shrinking share of the ball near a cut-locus wall.
 
+Confusion matrices of every case here (MH and TL on S¹, T³, T⁴, and the control) are in `results/confusion.{json,md}`,
+written by `checks/confusion.py` from the stored records: no false positive anywhere, all errors are false negatives.
+
 ### S¹ without the pursuer warm-up (`--warmup 0 --name S1_w0`)
 
 | | S¹ MH, warm-up 1500 | S¹ MH, no warm-up | S¹ TL, warm-up 1500 | S¹ TL, no warm-up |

@@ -36,7 +36,7 @@ ensemble statistics over the grid are reproducible across machines.
 | `experiments.py` | every training stage, by name: the draft's arms (`r1`, `controls`, `c2`, `c7`, `dv`, `protocols`, `honest`, `shapley`), the truncated-loss grids (`r1_trunc*`), and `baseline_D4` |
 | `protocols.py`, `analysis.py`, `figures.py` | the draft's Section 8 protocol arms, its statistics and its eight figures (into `paper/`) |
 | `protocol_split.py` | warm-up {1500, 0} x step ratio {3:1, 1:1, 1:3} under the truncated loss: capture and PR figures |
-| `checks/` | the checking layer: `core.py` + `metrics.py` (rev2 metrics, read the torch checkpoints), `analyze_r1.py` (R1 census), `visualize_actor.py` (torus / lifted-plane / 3D / headings / latent figures of one run), `animate_training.py` (training-evolution videos), `dimensionalities.py` (Gram PR / temporal PR / PR(H) panel of any grid) |
+| `checks/` | the checking layer: `core.py` + `metrics.py` (rev2 metrics, read the torch checkpoints), `analyze_r1.py` (R1 census), `visualize_actor.py` (torus / lifted-plane / 3D / headings / latent figures of one run), `animate_training.py` (training-evolution videos), `dimensionalities.py` (Gram PR / temporal PR / PR(H) panel of any grid), `confusion.py` (confusion matrices of the capture outcome for every stored MH and TL case; `checks/results/confusion_all.md`) |
 | `checks/{ckpt,results}/<grid>/` | the 100-run grids of every experiment so far (rev2 record format, one JSON per run); `checks/figs/` their figures and videos |
 | `baseline_D4/` | **the current benchmark**: driver, 100-run grid (`ckpt/`, `results/`), figures, video, `summary.json`, `config.json` |
 | `baseline_D4_w1500/` | the same run with the 1,500-step pursuer warm-up (control; same layout) |

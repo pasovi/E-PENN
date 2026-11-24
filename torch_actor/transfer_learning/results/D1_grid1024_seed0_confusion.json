@@ -1,0 +1,29 @@
+{
+ "definition": "Positive = capture. Truth: capturable iff |\u03940| \u2264 R = 0.88. Outcome: captured iff the trained pursuer reaches distance \u2264 \u03b5 of the trained evader. TP capturable and captured, FN capturable and escaped, FP uncapturable and captured, TN uncapturable and escaped. Computed from the stored records by `checks/confusion.py`; no training or new rollouts.\n",
+ "tag": "D1_grid1024_seed0",
+ "confusion": {
+  "n": 1024,
+  "TP": 560,
+  "FN": 56,
+  "FP": 0,
+  "TN": 408,
+  "recall_TPR": 0.9090909090909091,
+  "recall_CI95": [
+   0.9090909090909091,
+   0.883781899327689,
+   0.9293290632149992
+  ],
+  "specificity_TNR": 1.0,
+  "specificity_CI95": [
+   1.0,
+   0.9906721419108706,
+   1.0
+  ],
+  "precision_PPV": 1.0,
+  "negative_predictive_value": 0.8793103448275862,
+  "accuracy": 0.9453125,
+  "balanced_accuracy": 0.9545454545454546,
+  "F1": 0.9523809523809523,
+  "MCC": 0.894076641430896
+ }
+}

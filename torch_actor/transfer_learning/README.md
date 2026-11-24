@@ -148,3 +148,20 @@ converged at 14,000 iterations**: the fraction of uncapturable heads still captu
 (34 % → 26 % → 20 % → 16 % at the end of the four Adam cycles) and is still decreasing at the end, with L_P on the
 uncapturable heads still rising. The 66 uncapturable captures reported above are therefore unfinished evader
 heads, not a fixed point; the capturable side (87 %) is flat over the last cycle.
+
+## Confusion matrices (`checks/confusion.py`, 24 Nov 2026)
+
+Computed from the stored records, no new runs. Positive = capture; truth = capturable (|Δ0| ≤ R).
+`results/D1_grid1024_seed0_confusion.json`, `results/D1_grid100_seed0_confusion.json`, `results/D1_confusion.md`,
+`figs/D1_grid1024_seed0_confusion.pdf`; the MH benchmark's is in `checks/results/r1_trunc_confusion.{json,md}`.
+
+| case | TP | FN | FP | TN | recall | specificity | accuracy |
+|---|---|---|---|---|---|---|---|
+| MH D1 (`r1_trunc`, 100 runs × 16 heads) | 744 | 76 | 0 | 780 | 90.7 % | 100 % | 95.2 % |
+| TL D1, 1,024 new heads | 560 | 56 | 0 | 408 | 90.9 % | 100 % | 94.5 % |
+| TL D1, 100 new heads | 55 | 5 | 0 | 40 | 91.7 % | 100 % | 95.0 % |
+
+Every error of the D1 benchmark, in training and in transfer, is a false negative (a capturable IC whose pursuer
+chases a non-nearest image); there is no false positive in any D1 case. The MH false negatives sit at small image
+margin too (median m = 0.45 against 0.72 for the true positives), so the transfer fails exactly where, and as often
+as, the multi-head training itself does.

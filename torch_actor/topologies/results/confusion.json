@@ -1,0 +1,289 @@
+{
+ "definition": "Positive = capture. Truth: capturable iff |\u03940| \u2264 R = 0.88. Outcome: captured iff the trained pursuer reaches distance \u2264 \u03b5 of the trained evader. TP capturable and captured, FN capturable and escaped, FP uncapturable and captured, TN uncapturable and escaped. Computed from the stored records by `checks/confusion.py`; no training or new rollouts.\n",
+ "cases": {
+  "S1_mh": {
+   "n": 16,
+   "TP": 14,
+   "FN": 0,
+   "FP": 0,
+   "TN": 2,
+   "recall_TPR": 1.0,
+   "recall_CI95": [
+    1.0,
+    0.7846829880728186,
+    1.0
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.34237195288961925,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 1.0,
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "F1": 1.0,
+   "MCC": 1.0
+  },
+  "S1_tl": {
+   "n": 100,
+   "TP": 67,
+   "FN": 21,
+   "FP": 0,
+   "TN": 12,
+   "recall_TPR": 0.7613636363636364,
+   "recall_CI95": [
+    0.7613636363636364,
+    0.6625715944992514,
+    0.8382907598151335
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.7574992425007574,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.36363636363636365,
+   "accuracy": 0.79,
+   "balanced_accuracy": 0.8806818181818181,
+   "F1": 0.864516129032258,
+   "MCC": 0.5261744046722829
+  },
+  "S1_w0_mh": {
+   "n": 16,
+   "TP": 14,
+   "FN": 0,
+   "FP": 0,
+   "TN": 2,
+   "recall_TPR": 1.0,
+   "recall_CI95": [
+    1.0,
+    0.7846829880728186,
+    1.0
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.34237195288961925,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 1.0,
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "F1": 1.0,
+   "MCC": 1.0
+  },
+  "S1_w0_tl": {
+   "n": 100,
+   "TP": 70,
+   "FN": 18,
+   "FP": 0,
+   "TN": 12,
+   "recall_TPR": 0.7954545454545454,
+   "recall_CI95": [
+    0.7954545454545454,
+    0.69967842462109,
+    0.8665138019951709
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.7574992425007574,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.4,
+   "accuracy": 0.82,
+   "balanced_accuracy": 0.8977272727272727,
+   "F1": 0.8860759493670886,
+   "MCC": 0.5640760748177662
+  },
+  "T3_mh": {
+   "n": 64,
+   "TP": 19,
+   "FN": 0,
+   "FP": 0,
+   "TN": 45,
+   "recall_TPR": 1.0,
+   "recall_CI95": [
+    1.0,
+    0.8318156346315496,
+    1.0
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.9213457380593594,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 1.0,
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "F1": 1.0,
+   "MCC": 1.0
+  },
+  "T3_tl": {
+   "n": 1000,
+   "TP": 350,
+   "FN": 10,
+   "FP": 0,
+   "TN": 640,
+   "recall_TPR": 0.9722222222222222,
+   "recall_CI95": [
+    0.9722222222222222,
+    0.9496294017253403,
+    0.9848431819484343
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.9940333150265532,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.9846153846153847,
+   "accuracy": 0.99,
+   "balanced_accuracy": 0.9861111111111112,
+   "F1": 0.9859154929577465,
+   "MCC": 0.9783991809404571
+  },
+  "T4_mh": {
+   "n": 96,
+   "TP": 15,
+   "FN": 0,
+   "FP": 0,
+   "TN": 81,
+   "recall_TPR": 1.0,
+   "recall_CI95": [
+    1.0,
+    0.7961107336956521,
+    1.0
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.954720325877871,
+    0.9999999999999999
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 1.0,
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "F1": 1.0,
+   "MCC": 1.0
+  },
+  "T4_tl": {
+   "n": 1000,
+   "TP": 176,
+   "FN": 3,
+   "FP": 0,
+   "TN": 821,
+   "recall_TPR": 0.9832402234636871,
+   "recall_CI95": [
+    0.9832402234636871,
+    0.9518900025399608,
+    0.9942841722648976
+   ],
+   "specificity_TNR": 1.0,
+   "specificity_CI95": [
+    1.0,
+    0.9953426209347348,
+    1.0
+   ],
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.9963592233009708,
+   "accuracy": 0.997,
+   "balanced_accuracy": 0.9916201117318435,
+   "F1": 0.9915492957746479,
+   "MCC": 0.989777987918782
+  },
+  "control_ball_T1": {
+   "n": 1500,
+   "TP": 840,
+   "FN": 660,
+   "FP": 0,
+   "TN": 0,
+   "recall_TPR": 0.56,
+   "recall_CI95": [
+    0.56,
+    0.5347577210985801,
+    0.5849357359782823
+   ],
+   "specificity_TNR": null,
+   "specificity_CI95": null,
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.0,
+   "accuracy": 0.56,
+   "balanced_accuracy": null,
+   "F1": 0.717948717948718,
+   "MCC": null
+  },
+  "control_ball_T2": {
+   "n": 1500,
+   "TP": 1318,
+   "FN": 182,
+   "FP": 0,
+   "TN": 0,
+   "recall_TPR": 0.8786666666666667,
+   "recall_CI95": [
+    0.8786666666666667,
+    0.8611682460827104,
+    0.8942304608023766
+   ],
+   "specificity_TNR": null,
+   "specificity_CI95": null,
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.0,
+   "accuracy": 0.8786666666666667,
+   "balanced_accuracy": null,
+   "F1": 0.9354151880766501,
+   "MCC": null
+  },
+  "control_ball_T3": {
+   "n": 1500,
+   "TP": 1404,
+   "FN": 96,
+   "FP": 0,
+   "TN": 0,
+   "recall_TPR": 0.936,
+   "recall_CI95": [
+    0.936,
+    0.9224658120608882,
+    0.9473066426976451
+   ],
+   "specificity_TNR": null,
+   "specificity_CI95": null,
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.0,
+   "accuracy": 0.936,
+   "balanced_accuracy": null,
+   "F1": 0.9669421487603306,
+   "MCC": null
+  },
+  "control_ball_T4": {
+   "n": 1500,
+   "TP": 1449,
+   "FN": 51,
+   "FP": 0,
+   "TN": 0,
+   "recall_TPR": 0.966,
+   "recall_CI95": [
+    0.966,
+    0.9555728243510918,
+    0.9740463589458724
+   ],
+   "specificity_TNR": null,
+   "specificity_CI95": null,
+   "precision_PPV": 1.0,
+   "negative_predictive_value": 0.0,
+   "accuracy": 0.966,
+   "balanced_accuracy": null,
+   "F1": 0.982706002034588,
+   "MCC": null
+  }
+ }
+}
