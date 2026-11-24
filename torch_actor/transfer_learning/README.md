@@ -145,6 +145,6 @@ evader heads being still random) the evader heads of the uncapturable ICs escape
 (captured fraction 100 % → 0 % by gradient step 20,000) and both losses are flat from the first Adam reset on
 (L_P = 8.59, L_E = −5.24). On the D4 body, at its ten times lower learning rates, the transfer is **not
 converged at 14,000 iterations**: the fraction of uncapturable heads still captured falls steadily
-(about 38 % → 28 % → 22 % → 16 % at the four Adam cycles) and is still decreasing at the end, with L_P on the
+(34 % → 26 % → 20 % → 16 % at the end of the four Adam cycles) and is still decreasing at the end, with L_P on the
 uncapturable heads still rising. The 66 uncapturable captures reported above are therefore unfinished evader
 heads, not a fixed point; the capturable side (87 %) is flat over the last cycle.
