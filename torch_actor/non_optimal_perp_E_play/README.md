@@ -26,7 +26,7 @@ rotates at rate s v_E / d(t), so the open-loop pursuer has to output a logarithm
 |---|---|
 | `perp.py` | the sequential rollout (`rollout_perp`: the baseline's trapezoidal step, the evader's end-of-step heading taken at the Euler-predicted position; the pursuer's gradient flows through the evader's reaction), the analytic spiral and a closed-loop pure-pursuit reference, `train`, and the statistics before capture (`pr_inplay`, `evaluate`, `summarise`) |
 | `run.py` | one grid: `--variant same|random|learned --body D1|D4` → `results/<variant>_<body>.npz` (parameters, ICs, senses, history) and `.json` (config, ensemble summary, per-run records) |
-| `make_figures.py` | `figs/<variant>_<body>_overview.pdf`, `figs/summary_pr.pdf`, `summary.md`, `summary.json`; also recomputes the two free-game baselines with the same before-capture definitions (`results/baseline_inplay.json`) |
+| `make_figures.py` | `figs/<variant>_<body>_overview.pdf` (trajectories drawn on the flat torus, `torus_panel`), `figs/summary_pr.pdf`, `summary.md`, `summary.json`; also recomputes the two free-game baselines with the same before-capture definitions (`results/baseline_inplay.json`) |
 
 ```bash
 python3 torch_actor/non_optimal_perp_E_play/run.py --variant same --body D1
@@ -85,6 +85,15 @@ late, at 1.6 × the optimum, and over 90 % of them catch a periodic image of the
 t = 0 (image margin 0.33 against 0.50 for the on-optimum heads). Every image is capturable against this evader, so
 the pursuer no longer fails, it takes a longer road. This is also why the Gram PR sits above the analytic prediction
 for an all-optimal ensemble (2.28 against 1.99 for the same sense, 2.78 against 2.40 for random senses).
+
+Panel (a) of every `*_overview.pdf` shows these heads on the periodic flat torus [0, 2)²: paths wrap at the edges, the
+pursuer start is the one point drawn at the four corners, and the grey dashed cross is its cut locus (half a box away
+along x or along y). A triangle (large on the evader, small on the pursuer) marks each moment at which the pursuer
+image nearest to the evader changes; the evader's line of sight jumps there, so its perpendicular path has a kink
+instead of continuing the spiral. On the same-sense grids the kink and the wrong image are the same heads: every head
+caught through a non-nearest image has such a switch before capture, and 99.5 % of the heads with a switch are caught
+through a non-nearest image (median evader turn 135° at the switch, against 7.5° per step otherwise). These three
+numbers were computed once from the stored grids and are not written by `make_figures.py`.
 
 **5. Same against random sense.** Nothing changes for the body (PR(H), time variation, η and capture are the same
 within the interquartile ranges): the sign is absorbed by the linear head. Only the ensemble statistic moves, Gram

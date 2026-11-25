@@ -1,7 +1,7 @@
 """Figures and summary of the perpendicular-evader experiments.
 
 For every stored case results/<variant>_<body>.{json,npz} (variant in same, random, learned; body in D1, D4):
-  figs/<variant>_<body>_overview.pdf   trajectories and pursuer headings of run (init 0, IC 0) against the analytic
+  figs/<variant>_<body>_overview.pdf   trajectories (on the flat torus) and pursuer headings of run (init 0, IC 0) against the analytic
                                        spiral, capture times against (|Delta_0| - eps) / v_P, the latent while heads are
                                        in play, the training history, and the participation ratios before capture
 and across cases:
@@ -114,6 +114,48 @@ def late_stats(r, z, cfg):
             "on_optimum_frac": float(on.mean()), "late_frac": float(late.mean())}
 
 
+def wrapped(x, L):
+    """A path on the torus [0, L)^2 as a list of pieces, split wherever it crosses an edge of the box."""
+    xm = x % L
+    jumps = np.where(np.abs(np.diff(xm, axis=0)).max(1) > L / 2)[0] + 1
+    return np.split(xm, jumps)
+
+
+def torus_panel(ax, g, cfg, heads=None):
+    """Trajectories of one run on the periodic flat torus [0, L)^2, cut at capture.  The pursuer start is one point of
+    the torus, drawn at the four corners; its cut locus (the points half a box away along x or along y) is the grey
+    dashed cross.  A triangle marks every moment at which the pursuer image nearest to the evader changes (large on the
+    evader, small on the pursuer), with a short dotted piece of the pursuer's cut locus at that moment."""
+    L = cfg.L; Tc, k = pp.capture_time(g["d"], cfg); cols = plt.get_cmap("tab20").colors
+    heads = range(len(Tc)) if heads is None else heads
+    ax.axvline(L / 2, color="0.45", lw=0.9, ls=(0, (6, 4)), zorder=1); ax.axhline(L / 2, color="0.45", lw=0.9, ls=(0, (6, 4)), zorder=1)
+    chart = np.rint((g["xE"] - g["xP"]) / L)             # which image of the pursuer is the nearest to the evader
+    for j in heads:
+        kk = k[j] + 1; c = cols[j % 20]
+        for seg in wrapped(g["xE"][j, :kk], L):
+            ax.plot(seg[:, 0], seg[:, 1], color=c, lw=1.6, zorder=3)
+        for seg in wrapped(g["xP"][j, :kk], L):
+            ax.plot(seg[:, 0], seg[:, 1], color=c, lw=1.1, ls="--", zorder=3)
+        ax.plot(*(g["x0"][j] % L), "o", color=c, ms=4.5, zorder=4)
+        if not np.isnan(Tc[j]):
+            ax.plot(*(g["xE"][j, k[j]] % L), "o", mfc="none", mec="k", ms=8, mew=1.2, zorder=5)
+        for n in np.where((np.diff(chart[j, :kk], axis=0) != 0).any(-1))[0]:      # the nearest image changes between steps n and n + 1
+            e, p = g["xE"][j, n + 1] % L, g["xP"][j, n + 1] % L
+            ax.plot(*e, "^", color=c, mec="k", mew=0.7, ms=8, zorder=6); ax.plot(*p, "^", color=c, mec="k", mew=0.7, ms=5, zorder=6)
+            for a in np.where(np.diff(chart[j, n:n + 2], axis=0)[0] != 0)[0]:
+                if a == 0:
+                    ax.plot([e[0], e[0]], [e[1] - 0.22, e[1] + 0.22], color=c, lw=1.0, ls=":", zorder=2)
+                else:
+                    ax.plot([e[0] - 0.22, e[0] + 0.22], [e[1], e[1]], color=c, lw=1.0, ls=":", zorder=2)
+    for cnr in ((0, 0), (L, 0), (0, L), (L, L)):
+        ax.plot(*cnr, "s", color="k", ms=8, clip_on=False, zorder=7)
+    ax.set_xlim(0, L); ax.set_ylim(0, L); ax.set_aspect("equal"); ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xticks([0, 0.5, 1, 1.5, 2]); ax.set_yticks([0, 0.5, 1, 1.5, 2]); ax.grid(alpha=0.2)
+    ax.set_title("run (init 0, IC 0) on the flat torus $[0, 2)^2$, paths wrap at the edges\n"
+                 "evader solid (● start, ○ capture), pursuer dashed (■ start, at the four corners)\n"
+                 "grey dashed: cut locus of the pursuer start;  ▲: the nearest pursuer image changes", fontsize=8)
+
+
 def overview(name, label, body, base):
     r = json.load(open(os.path.join(RES, name + ".json"))); z = np.load(os.path.join(RES, name + ".npz"))
     cfg = pt.Config(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in r["config"].items()}); mode = r["mode"]; s = r["summary"]
@@ -121,17 +163,9 @@ def overview(name, label, body, base):
     Tc, k = pp.capture_time(g["d"], cfg); n_h = len(Tc)
     cols = plt.get_cmap("tab20").colors
     fig, axes = plt.subplots(2, 4, figsize=(21, 9.5))
-    # (a) trajectories, lifted, pursuer start at the origin
-    ax = axes[0, 0]
-    D0 = (g["x0"] + cfg.L / 2) % cfg.L - cfg.L / 2; shift = g["x0"] - D0
-    for j in range(n_h):
-        kk = k[j] + 1
-        ax.plot(*(g["xE"][j, :kk] - shift[j]).T, color=cols[j], lw=1.6); ax.plot(*g["xP"][j, :kk].T, color=cols[j], lw=1.1, ls="--")
-        ax.plot(*D0[j], "o", color=cols[j], ms=4)
-        if not np.isnan(Tc[j]):
-            ax.plot(*(g["xE"][j, k[j]] - shift[j]), "o", mfc="none", mec="k", ms=8)
-    ax.plot(0, 0, "s", color="k", ms=7); ax.set_aspect("equal"); ax.grid(alpha=0.3); ax.set_xlabel("x"); ax.set_ylabel("y")
-    ax.set_title("run (init 0, IC 0): evader solid, pursuer dashed, cut at capture (○)\nall evaders drawn in the image nearest to the pursuer start (■)", fontsize=9)
+    # (a) trajectories on the periodic flat torus
+    torus_panel(axes[0, 0], g, cfg)
+    D0 = (g["x0"] + cfg.L / 2) % cfg.L - cfg.L / 2
     # (b) pursuer heading against the analytic spiral
     ax = axes[0, 1]
     ang = np.unwrap(np.arctan2(g["uPf"][..., 1], g["uPf"][..., 0]), axis=1)
