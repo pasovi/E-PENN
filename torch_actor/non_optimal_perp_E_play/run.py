@@ -11,7 +11,8 @@ no warm-up (there is no evader to wait for); the learned variant uses each body'
 
 Usage: python3 torch_actor/non_optimal_perp_E_play/run.py --variant same --body D1
 Outputs: results/<variant>_<body>.npz (parameters, ICs, senses, training history) and .json (config, ensemble
-summary, per-run records).  --iters / --runs / --out are for quick tests.
+summary, per-run records).  --iters / --runs / --out are for quick tests.  --p-steps 1 trains 1:1 (one pursuer step
+per evader step, everything else unchanged) and writes results/<variant>_<body>_1to1.*
 """
 import argparse
 import json
@@ -55,12 +56,15 @@ def main():
     ap.add_argument("--iters", type=int, default=None); ap.add_argument("--runs", type=int, default=100)
     ap.add_argument("--dtype", default="float32"); ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--out", default=os.path.join(HERE, "results"))
+    ap.add_argument("--p-steps", type=int, default=None, help="pursuer steps per evader step (benchmark: 3); 1 gives 1:1 training, saved as <variant>_<body>_1to1")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     cfg = config(a.body, a.variant, a.iters)
+    if a.p_steps:
+        cfg = replace(cfg, n_P_steps=a.p_steps)
     runs = [(i, c) for c in range(10) for i in range(10)][:a.runs]
     sense = senses(a.variant, runs, cfg.n_h)
-    name = f"{a.variant}_{a.body}"
+    name = f"{a.variant}_{a.body}" + (f"_{a.p_steps}to1" if a.p_steps else "")
     mode = "learned" if a.variant == "learned" else "scripted"
     print(f"[{name}] {len(runs)} runs, {mode}, depth {cfg.depth}, lr {cfg.lr_P:g} / {cfg.lr_E:g}, warm-up {cfg.warmup}, "
           f"{cfg.n_iters} iterations, cpu {a.dtype}", flush=True)

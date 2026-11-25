@@ -26,6 +26,7 @@ rotates at rate s v_E / d(t), so the open-loop pursuer has to output a logarithm
 |---|---|
 | `perp.py` | the sequential rollout (`rollout_perp`: the baseline's trapezoidal step, the evader's end-of-step heading taken at the Euler-predicted position; the pursuer's gradient flows through the evader's reaction), the analytic spiral and a closed-loop pure-pursuit reference, `train`, and the statistics before capture (`pr_inplay`, `evaluate`, `summarise`) |
 | `run.py` | one grid: `--variant same|random|learned --body D1|D4` → `results/<variant>_<body>.npz` (parameters, ICs, senses, history) and `.json` (config, ensemble summary, per-run records) |
+| `step_ratio.py` | the 3:1 against 1:1 comparison of the learned variant: `summary_step_ratio.md`, `.json`, `figs/learned_<body>_1to1_overview.pdf` |
 | `make_figures.py` | `figs/<variant>_<body>_overview.pdf` (trajectories drawn on the flat torus, `torus_panel`), `figs/summary_pr.pdf`, `summary.md`, `summary.json`; also recomputes the two free-game baselines with the same before-capture definitions (`results/baseline_inplay.json`) |
 
 ```bash
@@ -109,10 +110,21 @@ times the learning rate, the pursuer tracks every change. The learned evader is 
 frozen one: it removes the long wrong-image detours (late heads at 1.1 to 1.3 × instead of 1.6 ×) because it
 never commits to circling.
 
+**7. Step ratio 1:1 (learned evader).** `run.py --variant learned --p-steps 1` repeats the learned variant with one
+pursuer step per evader step, everything else unchanged (`step_ratio.py` → `summary_step_ratio.md`,
+`figs/learned_<body>_1to1_overview.pdf`). The pursuer still wins: 98.1 % (D1) and 99.2 % (D4) of heads captured,
+against 99.5 % and 100 %, at the same capture time (1.050 and 1.028 × the optimum, against 1.045 and 1.036). The
+evader gains a little: runs capturing every head fall from 94 to 75 (D1) and from 100 to 88 (D4), it switches sense
+in fewer heads (79 % and 69 %, against 92 % and 82 %) and so rotates the line of sight further (55° against 35°), and
+the pursuer's heading curves more (η 0.82 and 0.87 against 0.90 and 0.92; Gram PR 2.58 and 2.46 against 2.30). The
+body statistics (PR(H), time variation) are the same within the interquartile ranges. The capture fraction is flat
+from iteration 1,000 to 14,000 in both runs. With 1:1 the pursuer takes 14,000 Adam steps instead of 42,000, so this
+test does not separate the step ratio from the pursuer's total number of steps, and the learning rates are still 10:1.
+
 ## Caveats
 
-- One protocol and one seed grid per case; the learned variant's outcome depends on the 3:1 step ratio and the
-  learning-rate ratio, which were not varied.
+- One protocol and one seed grid per case; for the learned variant the step ratio was varied once (finding 7), the
+  learning-rate ratio (10:1) was not.
 - The learned evader uses tanh, so it may also slow down (mean |amplitude| 0.97 on D1, 0.86 on D4): it is not a
   constant-speed evader. A straight-through sign would keep the speed at 1.
 - 64 time steps of 0.0625 against capture times of 0.27 to 1.11: a head is in play for 5 to 18 steps. The reference
