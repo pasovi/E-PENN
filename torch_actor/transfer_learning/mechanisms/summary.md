@@ -12,5 +12,8 @@
 | turn (deg), wrong heads not fixed at the next snapshot | 77 [39, 205] | 8 [5, 16] | 260 [72, 714] | 3 [1, 7] | 0 [0, 0] |
 | heads stuck on a wrong image, uncaptured: n, range of m | 54, 0.31 to 0.69 | 55, 0.31 to 0.89 | 55, 0.31 to 0.69 | 102, 0.31 to 1.21 | 134, 0.31 to 1.38 |
 | largest m of any head on a wrong image | 0.69 | 1.81 | 0.69 | 1.56 | 1.81 |
-| right-image fraction for m < 0.7 / m ≥ 0.7 | 75 % / 100 % | 57 % / 83 % | 75 % / 100 % | 49 % / 87 % | 41 % / 70 % |
-| stuck heads: share of the episode pulling the right way, measured / m/(2Δv t_max) | 0.30 / 0.30 (r = 0.91) | 0.29 / 0.27 (r = 0.49) | 0.29 / 0.27 (r = 0.99) | 0.28 / 0.33 (r = 0.09) | 0.28 / 0.38 (r = 0.05) |
+| right-image fraction for m < Δv t_max / m ≥ Δv t_max | 80 % / 100 % | 61 % / 84 % | 79 % / 100 % | 54 % / 89 % | 40 % / 75 % |
+| heads on a wrong image with m ≥ Δv t_max | 0 of 348 | 56 of 348 | 0 of 348 | 40 of 348 | 88 of 348 |
+| heads on a wrong image: escaped / captured late (T_c / V*) | 54 / 0 | 55 / 106 (0.54) | 55 / 0 | 102 / 62 (0.57) | 134 / 115 (0.45) |
+| all heads on a wrong image: share of the time in play pulling the right way, measured / t*/min(T_B, t_max) | 0.30 / 0.30 (r = 0.71) | 0.29 / 0.98 (r = 0.06) | 0.29 / 0.27 (r = 0.99) | 0.28 / 0.56 (r = -0.19) | 0.28 / 0.66 (r = -0.02) |
+| stuck heads: share of the episode pulling the right way, measured / m/(2Δv t_max) | 0.30 / 0.30 (r = 0.91) | 0.29 / 0.27 (r = 0.50) | 0.29 / 0.27 (r = 0.99) | 0.28 / 0.33 (r = 0.09) | 0.28 / 0.38 (r = 0.05) |

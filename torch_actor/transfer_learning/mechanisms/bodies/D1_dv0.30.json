@@ -1,0 +1,30 @@
+{
+ "n_heads": 16,
+ "n_capturable": 16,
+ "captured_capturable": 12,
+ "captured_uncapturable": 0,
+ "capturable_on_the_right_image": 8,
+ "Tc_over_Vstar_captured": [
+  1.000016437185747,
+  0.9999858197982127,
+  1.0657009738973064
+ ],
+ "E": {
+  "gram_pr": 1.9444186930376315,
+  "constancy": 0.9974581680502714,
+  "pr_H_centred": 7.113680492248758,
+  "pr_H_uncentred": 2.119873037145179,
+  "latent_time_variation": 0.34143707837544257
+ },
+ "P": {
+  "gram_pr": 1.9442000425561672,
+  "constancy": 0.99666936416298,
+  "pr_H_centred": 6.260915602153133,
+  "pr_H_uncentred": 2.922881944615603,
+  "latent_time_variation": 0.4624314836558867
+ },
+ "tag": "D1_dv0.30",
+ "dv": 0.3,
+ "reach": 1.2800000000000002,
+ "seconds": 37.977667808532715
+}

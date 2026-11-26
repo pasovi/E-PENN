@@ -78,8 +78,11 @@ def game(uE, uP, x0, cfg):
 
 
 def load(case, chunk=8):
+    """case: a file name of snapshots/ without .npz (e.g. 'D1', 'D1_dv0.30')."""
+    from dataclasses import replace
     z = np.load(os.path.join(SNAP, case + ".npz"))
     cfg = pt.Config(truncate=True, depth=int(z["depth"]))
+    cfg = replace(cfg, v_P=float(z["v_P"])) if "v_P" in z.files else cfg
     phi = fourier(np.linspace(0, cfg.t_max, cfg.n_t + 1), cfg.t_max, cfg.K)
     HE, HP = latent(z, "E", phi), latent(z, "P", phi); x0 = z["x_E0"].astype(np.float64); L = cfg.L
     out = {}

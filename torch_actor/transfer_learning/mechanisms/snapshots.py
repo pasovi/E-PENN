@@ -13,7 +13,9 @@ New ICs: the 32 x 32 cell-centred grid (1,024 heads), head seed 0.  Snapshots: w
 self-play iterations 1, 2, 5, ..., 1000, then every 500.  Output: snapshots/<case>.npz (W_E, W_P at every snapshot,
 float32, 13 MB per case: not committed, this script regenerates them in about a minute per case).
 
-Usage: python3 torch_actor/transfer_learning/mechanisms/snapshots.py [--cases D1 D4 ...] [--device mps]
+--dv 0.3 does the same on the bodies of train_bodies.py --dv 0.3 (v_P = 1.3), writing snapshots/<case>_dv0.30.npz.
+
+Usage: python3 torch_actor/transfer_learning/mechanisms/snapshots.py [--cases D1 D4 ...] [--dv 0.2] [--device mps]
 """
 import argparse
 import os
@@ -41,15 +43,25 @@ WARM = [0, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
 ITER = [1, 2, 5, 10, 20, 50, 100, 200, 350, 500, 750] + list(range(1000, 14001, 500))
 
 
-def config(case: str) -> pt.Config:
+def suffix(dv: float) -> str:
+    """'' for the benchmark velocity difference 0.2, '_dv0.30' etc. otherwise (file names of every output)."""
+    return "" if abs(dv - 0.2) < 1e-9 else f"_dv{dv:.2f}"
+
+
+def ckpt(body: str, dv: float) -> str:
+    return CKPT[body] if not suffix(dv) else os.path.join(HERE, "bodies", f"{body}_dv{dv:.2f}.npz")
+
+
+def config(case: str, dv: float = 0.2) -> pt.Config:
     c = CASES[case]; p = PROT[c["prot"]]
     cfg = pt.Config(truncate=True, depth=1 if c["body"] == "D1" else 4)
+    cfg = replace(cfg, v_P=cfg.v_E + dv)
     return replace(cfg, lr_P=cfg.lr_P * p["lr_scale"], lr_E=cfg.lr_E * p["lr_scale"], warmup=cfg.warmup if p["warmup"] else 0)
 
 
-def bodies(case: str, cfg: pt.Config):
+def bodies(case: str, cfg: pt.Config, dv: float = 0.2):
     """The two frozen bodies (NumPy parameter dicts); for a `const` case the latent is replaced by its time average."""
-    pE, pP, _ = pt.load_ckpt(CKPT[CASES[case]["body"]])
+    pE, pP, _ = pt.load_ckpt(ckpt(CASES[case]["body"], dv))
     if CASES[case].get("const"):
         phi = pt.fourier_features(torch.linspace(0.0, cfg.t_max, cfg.n_t + 1, dtype=torch.float64), cfg.t_max, cfg.K).numpy()
         for p in (pE, pP):
@@ -59,8 +71,8 @@ def bodies(case: str, cfg: pt.Config):
     return pE, pP
 
 
-def run(case: str, device: str, dtype):
-    cfg = config(case); pE_np, pP_np = bodies(case, cfg)
+def run(case: str, device: str, dtype, dv: float = 0.2):
+    cfg = config(case, dv); pE_np, pP_np = bodies(case, cfg, dv)
     x0_new = tl.ic_grid(32, cfg.L); rng = np.random.default_rng(0)
     pE = tl.frozen_actor(pE_np, len(x0_new), rng, device, dtype); pP = tl.frozen_actor(pP_np, len(x0_new), rng, device, dtype)
     x0 = torch.tensor(x0_new[None], device=device, dtype=dtype)
@@ -89,16 +101,17 @@ def run(case: str, device: str, dtype):
         if it in ITER:
             snap(it, "selfplay")
     os.makedirs(SNAP, exist_ok=True)
-    np.savez_compressed(os.path.join(SNAP, case + ".npz"), x_E0=x0_new, step=np.array(S["step"]), iteration=np.array(S["iteration"]),
+    np.savez_compressed(os.path.join(SNAP, case + suffix(dv) + ".npz"), x_E0=x0_new, v_P=cfg.v_P, step=np.array(S["step"]), iteration=np.array(S["iteration"]),
                         phase=np.array(S["phase"]), WE=np.stack(S["WE"]), WP=np.stack(S["WP"]),
                         **{f"{k}E": np.asarray(v) for k, v in pE_np.items() if k != "W"}, **{f"{k}P": np.asarray(v) for k, v in pP_np.items() if k != "W"},
                         warmup=cfg.warmup, lr_P=cfg.lr_P, lr_E=cfg.lr_E, depth=cfg.depth)
-    print(f"{case}: {len(S['step'])} snapshots, {time.time() - t0:.0f} s", flush=True)
+    print(f"{case}{suffix(dv)}: {len(S['step'])} snapshots, {time.time() - t0:.0f} s", flush=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", nargs="+", default=list(CASES)); ap.add_argument("--device", default="mps"); ap.add_argument("--dtype", default="float32")
+    ap.add_argument("--dv", type=float, default=0.2, help="velocity difference v_P - v_E; other than 0.2 needs the bodies of train_bodies.py --dv")
     a = ap.parse_args()
     for c in a.cases:
-        run(c, a.device, {"float64": torch.float64, "float32": torch.float32}[a.dtype])
+        run(c, a.device, {"float64": torch.float64, "float32": torch.float32}[a.dtype], a.dv)

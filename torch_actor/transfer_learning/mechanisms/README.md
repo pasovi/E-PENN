@@ -10,9 +10,13 @@ keeping the heads at about 50 moments of the training.
 
 | | |
 |---|---|
+| `train_bodies.py` | the multi-head phase at another velocity difference: trains the D1 and D4 bodies with the benchmark recipes and seeds at v_P = 1 + Δv, saves them and the statistics of their 16 training heads under `bodies/` |
 | `snapshots.py` | re-runs the two benchmarks and three controls, saving W_E, W_P at every snapshot to `snapshots/<case>.npz` (13 MB per case, not committed; about 40 s per case on MPS). The final states reproduce the stored results exactly (90.9 % / 0 % and 87.2 % / 16.2 %). |
 | `heads.py` | per-head, per-snapshot quantities: capture, the image the pursuer goes for, constancy, total turn, and `forces` = −∂L_P/∂x_P(t), the pull of the loss on every point of the pursuer's path |
 | `analyse.py` | `summary.md`, `summary.json`, `figs/H4_turning.pdf`, `figs/H5_gradient.pdf` |
+
+`snapshots.py` and `analyse.py` take `--dv` (default 0.2); with another value they read the bodies of
+`train_bodies.py` and every output carries the suffix `_dv<value>`.
 
 ```bash
 python3 torch_actor/transfer_learning/mechanisms/snapshots.py
@@ -81,6 +85,62 @@ the episode. For m < Δv t_max = 0.8, more than half of the episode pulls the wr
 
 So "ambiguous gradient" has a precise meaning here: near the cut locus the loss of a wrong-image chase is dominated
 by the wrong image, because the right one stops being the nearest early in the episode.
+
+## The same at Δv = 0.3 (v_P = 1.3)
+
+```bash
+python3 torch_actor/transfer_learning/mechanisms/train_bodies.py --dv 0.3
+```
+```bash
+python3 torch_actor/transfer_learning/mechanisms/snapshots.py --dv 0.3
+```
+```bash
+python3 torch_actor/transfer_learning/mechanisms/analyse.py --dv 0.3
+```
+
+The reach is R = ε + Δv t_max = 1.28, between L/2 = 1 (the capturable discs touch the cut locus) and L/√2 = 1.41
+(the whole torus is capturable): 1,000 of the 1,024 new ICs are capturable, and many have two capturable images.
+Outputs: `summary_dv0.30.md`, `figs/H5_gradient_dv0.30.pdf`, `figs/H4_turning_dv0.30.pdf`.
+
+**Multi-head phase.** Both bodies converge to the constant-heading solution, with the same latents as at Δv = 0.2:
+
+| 16 training heads (all capturable) | D1 body | D4 body |
+|---|---|---|
+| captured | 12 | 13 |
+| on the right image | 8 | 10 |
+| T_c / V* of the captured heads (median) | 1.00 | 1.00 |
+| Gram PR / constancy η (pursuer) | 1.94 / 1.00 | 1.97 / 1.00 |
+| PR(H) uncentred / latent time variation (pursuer) | 2.92 / 46 % | 1.01 / 0.4 % |
+
+**Transfer.**
+
+| | D1 body, D1 protocol | D4 body, D4 protocol | D1 body, D4 protocol | D4 body, D1 protocol | D1 body, latent frozen in time |
+|---|---|---|---|---|---|
+| capturable heads on the right image at the end (Δv = 0.2) | 65.7 % (91.2 %) | 60.8 % (73.9 %) | 69.8 % (91.1 %) | 59.3 % (73.4 %) | 42.6 % (59.6 %) |
+| capturable heads captured | 78.2 % | 83.8 % | 82.9 % | 70.9 % | 55.5 % |
+| wrong at the start of self-play → right at the end | 56 % | 50 % | 58 % | 55 % | 36 % |
+| heads on a wrong image: escaped / captured late (T_c / V*) | 214 / 129 (1.21) | 144 / 248 (1.07) | 170 / 132 (1.20) | 255 / 152 (1.16) | 337 / 237 |
+| right-image fraction for m < Δv t_max / m ≥ Δv t_max | 60 % / 99 % | 57 % / 85 % | 65 % / 100 % | 53 % / 97 % | 37 % / 77 % |
+| heads on a wrong image with m ≥ Δv t_max = 1.2 | 1 of 144 | 22 of 144 | 0 of 144 | 5 of 144 | 33 of 144 |
+
+- **The critical margin moves with Δv as the formula says.** The boundary Δv t_max goes from 0.8 to 1.2, and on the
+  D1 body the losses stop there again: 1 of 144 heads with m ≥ 1.2 ends on a wrong image (0 of 144 with the D4
+  protocol), against 40 % of the heads below.
+- **The switch time fits again.** For the 214 D1 heads stuck on a wrong image the right image is the nearest for 25 %
+  of the episode, against 21 % from m / (2 Δv t_max) (correlation 0.82). Including the 129 heads that capture late,
+  with t* / min(T_B, t_max): 19 % against 15 %, correlation 0.92.
+- **The transfer is worse because more of the torus is in the zone.** The heads with m < Δv t_max are 86 % of the
+  capturable ones (856 of 1,000), against 44 % at Δv = 0.2 (268 of 616), and inside the zone the D1 body finds the
+  right image less often (60 % against 80 %). At the cut locus itself (m < 0.2) it is a coin flip: 51 %.
+- **A new outcome: late capture.** A wrong image can now be capturable too, so 129 D1 heads on a wrong image still
+  capture, 21 % later than the optimum. At Δv = 0.2 no D1 head did.
+- **H4 at Δv = 0.3.** The order of the bodies is the same, the gap is smaller: 66 to 70 % for the D1 body, 59 to 61 %
+  for the D4 body, 43 % with the D1 latent frozen in time. D1 heads are again curved when they correct their image
+  (turn 180° against 12° on D4).
+
+The Δv = 0.3 bodies are a fresh training with the benchmark recipe and seeds; the stored Δv = 0.2 bodies cannot be
+reproduced bit for bit (they were trained inside a 100-run batch), so the two velocity differences also differ by
+one realisation of the body. The D1 body at Δv = 0.3 has itself only 8 of its 16 training heads on the right image.
 
 ## Caveats
 
