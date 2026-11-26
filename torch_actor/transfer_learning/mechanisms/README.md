@@ -142,6 +142,33 @@ The Δv = 0.3 bodies are a fresh training with the benchmark recipe and seeds; t
 reproduced bit for bit (they were trained inside a 100-run batch), so the two velocity differences also differ by
 one realisation of the body. The D1 body at Δv = 0.3 has itself only 8 of its 16 training heads on the right image.
 
+## The same at Δv = 0.1 (v_P = 1.1), and the three velocity differences together
+
+Same three commands with `--dv 0.1`; outputs `summary_dv0.10.md`, `figs/H5_gradient_dv0.10.pdf`,
+`figs/H4_turning_dv0.10.pdf`. The reach is 0.48: only 1 of the 16 training heads of each body is capturable (both
+bodies capture it, by the right image, and converge to the same latents: Gram PR 1.94 and 1.96, pursuer latent time
+variation 54 % and 1.8 %), and 188 of the 1,024 new ICs are capturable. Every one of them has m ≥ 1.04, far above
+the critical margin Δv t_max = 0.4, so the formula predicts that the D1 body loses none.
+
+| D1 body, D1 protocol | Δv = 0.1 | Δv = 0.2 | Δv = 0.3 |
+|---|---|---|---|
+| reach R | 0.48 | 0.88 | 1.28 |
+| capturable new ICs | 188 | 616 | 1,000 |
+| critical margin Δv t_max | 0.4 | 0.8 | 1.2 |
+| capturable heads below the critical margin | 0 | 268 (44 %) | 856 (86 %) |
+| heads on the right image at the end | 100 % | 91.2 % | 65.7 % |
+| heads on a wrong image above the critical margin | 0 of 188 | 0 of 348 | 1 of 144 |
+| same, D1 body with the D4 protocol | 0 of 188 | 0 of 348 | 0 of 144 |
+| right-image fraction below the critical margin | (no such head) | 80 % | 60 % |
+| D4 body, D4 protocol: heads on the right image | 93.6 % | 73.9 % | 60.8 % |
+| D1 body, latent frozen in time: heads on the right image | 83.0 % | 59.6 % | 42.6 % |
+
+At Δv = 0.1 the D1 transfer is perfect: all 188 capturable heads are captured by their nearest image and no
+uncapturable head is captured, so panels (a) and (b) of the H5 figure are empty. Across the three velocity
+differences the D1 body loses 1 head of 680 above the critical margin; the fall of the transfer with Δv is the
+growth of the population below it. The straight-line bodies lose heads above it at every Δv (the D4 body also has
+27 % of its uncapturable heads captured at Δv = 0.1: its evader heads are not converged).
+
 ## Caveats
 
 - One head seed, one IC grid, one trained body per depth (init 0 / IC 0).

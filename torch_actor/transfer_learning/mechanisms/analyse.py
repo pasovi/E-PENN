@@ -63,8 +63,7 @@ def pick_examples(G, dv):
     # stuck: ends on the adjacent wrong image, uncaptured, margin nearest to the median of such heads, chase direction far from the axes
     sel = np.where(cap & ~R[-1] & ~g["captured"][-1])[0]; dch, mc = chased(g, -1, sel); adj = np.isclose(mc, m[sel], atol=1e-6)
     v = g["x0"][sel] - g["image"][-1][sel] * cfg.L; diag = np.minimum(np.abs(v[:, 0]), np.abs(v[:, 1])) / np.linalg.norm(v, axis=1)
-    score = np.abs(m[sel] - np.median(m[sel][adj])) - 0.3 * diag + 10 * (~adj)
-    stuck = int(sel[score.argmin()])
+    stuck = int(sel[(np.abs(m[sel] - np.median(m[sel][adj])) - 0.3 * diag + 10 * (~adj)).argmin()]) if adj.any() else None
     # free: beyond the critical margin, on a wrong image and uncaptured at some snapshot, right at the end; largest right-way share
     best = (-1, None, None)
     for it in (100, 200, 350, 500, 750, 1000, 1500):
@@ -75,7 +74,13 @@ def pick_examples(G, dv):
                 best = (float(sh.max()), int(sel[sh.argmax()]), it)
     # h4: wrong at the start of self-play and right at the end on D1, wrong at the end on both constant-heading bodies, largest margin
     sel = np.where(cap & ~R[s0] & R[-1] & ~c["right"][-1] & ~b["right"][-1])[0]
-    return dict(h4=int(sel[m[sel].argmax()]), stuck=stuck, free=best[1], free_it=best[2])
+    if not len(sel):                                   # no head lost on both constant-heading bodies: any head that D1 corrects
+        sel = np.where(cap & ~R[s0] & R[-1])[0]
+    return dict(h4=int(sel[m[sel].argmax()]) if len(sel) else None, stuck=stuck, free=best[1], free_it=best[2])
+
+
+def empty_panel(ax, text):
+    ax.text(0.5, 0.5, text, ha="center", va="center", fontsize=10, transform=ax.transAxes); ax.set_xticks([]); ax.set_yticks([])
 
 
 # ------------------------------------------------------------------ numbers
@@ -194,6 +199,8 @@ def figure_H4(G, S, EX, sfx):
     j = EX["h4"]
     for col, case in enumerate(("D1", "D4", "D1const")):
         g = G[case]
+        if j is None:
+            empty_panel(fig.add_subplot(gs[1, col]), "no capturable head is on a wrong image\nat the start of self-play and right at the end"); continue
         panel_history(fig.add_subplot(gs[1, col]), g, j, f"({'def'[col]}) {sn.CASES[case]['label'].replace(' (benchmark)', '')}\n"
                       f"the pursuer's path of the head with the evader ★ at ({g['x0'][j][0]:.2f}, {g['x0'][j][1]:.2f}), m = {g['m'][j]:.2f}")
     fig.suptitle(f"H4. Transfer learning on $T^2$ at $\\Delta v$ = {G['D1']['cfg'].dv:.1f}, 1,024 new heads on a frozen body: can a head correct a wrong choice of periodic image?\n"
@@ -228,10 +235,9 @@ def panel_pull(ax, g, s, j, title, every=3):
     return f
 
 
-def figure_H5(G, S, T, EX, sfx):
-    g = G["D1"]; cfg = g["cfg"]; dv = cfg.v_P - cfg.v_E; mstar = dv * cfg.t_max; L = cfg.L
-    fig = plt.figure(figsize=(17.5, 12.0)); gs = fig.add_gridspec(2, 3, hspace=0.46, wspace=0.3)
-    j = EX["stuck"]
+def figure_H5_ab(fig, gs, g, j):
+    """Panels (a) and (b): one D1 head that ends on a wrong image, and the two distances against time."""
+    cfg = g["cfg"]; dv = cfg.dv
     f = panel_pull(fig.add_subplot(gs[0, 0]), g, len(g["step"]) - 1, j,
                    f"(a) near the cut locus (m = {g['m'][j]:.2f}): a D1 head that stays\non the wrong image (end of the transfer)")
     ax = fig.add_subplot(gs[0, 1]); t = np.linspace(0, cfg.t_max, cfg.n_t + 1)
@@ -245,6 +251,17 @@ def figure_H5(G, S, T, EX, sfx):
     ax.axvspan(0, ts, color=C_RIGHT, alpha=0.07, lw=0); ax.axvspan(ts, cfg.t_max, color=C_WRONG, alpha=0.07, lw=0)
     ax.set_xlim(0, cfg.t_max); ax.set_ylim(0, max(1.6, 1.05 * max(dA.max(), dB.max()))); ax.set_xlabel("t"); ax.set_ylabel("distance"); ax.grid(alpha=0.3); ax.legend(fontsize=7.5, loc="upper center")
     ax.set_title(f"(b) the same head: the loss looks at the right image only until $t^*$,\n{100 * ts / cfg.t_max:.0f} % of the episode; after that it pulls towards the wrong one", fontsize=9)
+
+
+def figure_H5(G, S, T, EX, sfx):
+    g = G["D1"]; cfg = g["cfg"]; dv = cfg.v_P - cfg.v_E; mstar = dv * cfg.t_max; L = cfg.L
+    fig = plt.figure(figsize=(17.5, 12.0)); gs = fig.add_gridspec(2, 3, hspace=0.46, wspace=0.3)
+    j = EX["stuck"]
+    if j is None:
+        empty_panel(fig.add_subplot(gs[0, 0]), "(a) no D1 head ends on a wrong image\nat this velocity difference")
+        empty_panel(fig.add_subplot(gs[0, 1]), "(b) no D1 head ends on a wrong image\nat this velocity difference")
+    else:
+        figure_H5_ab(fig, gs, g, j)
     ax = fig.add_subplot(gs[0, 2])
     for case, col, sz in (("D1const", "0.6", 14), ("D4", "#e8a0a0", 14), ("D1", STYLE["D1"]["color"], 34)):
         r = T[case]; u = ~r["captured"]
@@ -258,20 +275,25 @@ def figure_H5(G, S, T, EX, sfx):
     ax.set_xlim(0, 2); ax.set_ylim(0, 100); ax.set_xlabel("image margin m (2nd nearest image distance − nearest)")
     ax.set_ylabel("% of the time in play in which the right image\nis the nearest one, while chasing a wrong one"); ax.grid(alpha=0.3); ax.legend(fontsize=7.5, loc="upper left")
     ax.set_title("(c) every stuck head: how much of the episode\nstill points the right way", fontsize=9)
-    j = EX["free"]; s = int(np.where(g["iteration"] == EX["free_it"])[0][0])
-    nxt = next(int(g["iteration"][q]) for q in range(s + 1, len(g["step"])) if g["right"][q][j])
-    fd = panel_pull(fig.add_subplot(gs[1, 0]), g, s, j, f"(d) away from the cut locus (m = {g['m'][j]:.2f}): a D1 head on a wrong\nimage at iteration {EX['free_it']}; it is on the right one from iteration {nxt}")
-    S["D1"]["example_d_right_way_share"] = float(fd["right_t"][0].mean()); S["D1"]["example_d"] = dict(head=j, iteration=EX["free_it"], right_from_iteration=nxt)
+    j = EX["free"]
+    if j is None:
+        empty_panel(fig.add_subplot(gs[1, 0]), "(d) no D1 head beyond the critical margin is on a wrong\nimage, uncaptured, at the snapshots examined")
+    else:
+        s = int(np.where(g["iteration"] == EX["free_it"])[0][0])
+        nxt = next(int(g["iteration"][q]) for q in range(s + 1, len(g["step"])) if g["right"][q][j])
+        fd = panel_pull(fig.add_subplot(gs[1, 0]), g, s, j, f"(d) away from the cut locus (m = {g['m'][j]:.2f}): a D1 head on a wrong\nimage at iteration {EX['free_it']}; it is on the right one from iteration {nxt}")
+        S["D1"]["example_d_right_way_share"] = float(fd["right_t"][0].mean()); S["D1"]["example_d"] = dict(head=j, iteration=EX["free_it"], right_from_iteration=nxt)
     ax = fig.add_subplot(gs[1, 1]); edges = np.array([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2, 1.5, 2.0])
     for case in ("D1", "D1_protD4", "D4", "D4_protD1", "D1const"):
         gg = G[case]; cap = gg["cap"]; m = gg["m"][cap]; R = gg["right"][-1][cap]
         ok = [(lo, hi) for lo, hi in zip(edges[:-1], edges[1:]) if ((m >= lo) & (m < hi)).sum() >= 5]
         ax.plot([0.5 * (lo + hi) for lo, hi in ok], [100 * R[(m >= lo) & (m < hi)].mean() for lo, hi in ok], "o-", ms=4, lw=1.6, label=sn.CASES[case]["label"].replace(" (benchmark)", ""), **STYLE[case])
-    mlost = max(S[c]["m_max_of_any_wrong_head"] for c in ("D1", "D1_protD4"))
+    lost = [S[c]["m_max_of_any_wrong_head"] for c in ("D1", "D1_protD4") if S[c]["m_max_of_any_wrong_head"] is not None]
+    lost_txt = f"no head is lost beyond m = {max(lost):.2f}" if lost else "no head is lost at all"
     ax.axvspan(0, mstar, color=C_WRONG, alpha=0.07, lw=0); ax.axvline(mstar, color="0.5", ls=":", lw=1)
     ax.text(0.03, 101, "more than half of the\nepisode pulls the\nwrong way", fontsize=8, color="0.3", va="top")
     ax.set_xlim(0, 2); ax.set_ylim(0, 103); ax.set_xlabel("image margin m"); ax.set_ylabel("% of capturable heads ending on the right image"); ax.grid(alpha=0.3); ax.legend(fontsize=7.5, loc="lower right")
-    ax.set_title(f"(e) outcome against the margin: with a time-varying latent\n(blue) no head is lost beyond m = {mlost:.2f}  (Δv t_max = {mstar:.1f})", fontsize=9)
+    ax.set_title(f"(e) outcome against the margin: with a time-varying latent\n(blue) {lost_txt}  (Δv t_max = {mstar:.1f})", fontsize=9)
     ax = fig.add_subplot(gs[1, 2]); n = 400; c = (np.arange(n) + 0.5) * 2.0 / n; X, Y = np.meshgrid(c, c, indexing="ij")
     Dx, Dy = (X + 1) % 2 - 1, (Y + 1) % 2 - 1
     dist = np.sort(np.stack([np.hypot(Dx + a, Dy + b) for a in (-2, 0, 2) for b in (-2, 0, 2)], -1), -1); M = dist[..., 1] - dist[..., 0]
@@ -283,6 +305,7 @@ def figure_H5(G, S, T, EX, sfx):
             ax.plot(cx + cfg.reach * np.cos(th), cy + cfg.reach * np.sin(th), color="0.2", lw=1.0, ls=":")
     cap = g["cap"]; st = cap & ~g["right"][-1]
     ax.scatter(g["x0"][st, 0], g["x0"][st, 1], s=20, facecolors="none", edgecolors="k", linewidths=1.1, label=f"D1 heads ending on a wrong image ({int(st.sum())})", zorder=4)
+    ax.scatter(g["x0"][cap & ~st, 0], g["x0"][cap & ~st, 1], s=3, color="k", linewidths=0, zorder=3, label=f"D1 heads ending on the right image ({int((cap & ~st).sum())})")
     torus_axes(ax); ax.grid(False); ax.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.11), frameon=False)
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03); cb.set_label("% of the episode that pulls the right way\nduring a wrong-image chase", fontsize=8)
     ax.set_title(f"(f) on the torus: red = most of the loss pulls the wrong way\n(black line: m = {mstar:.1f}; dotted: capturable region)", fontsize=9)
@@ -314,19 +337,20 @@ def main():
     row("right at the start of self-play → still right", lambda s: f"{100 * s['right_at_start_of_selfplay_still_right']:.0f} %")
     row("heads whose image no longer changes after iteration 3,500 / 10,500", lambda s: f"{100 * s['heads_settled_by_iteration']['3500']:.0f} % / {100 * s['heads_settled_by_iteration']['10500']:.0f} %")
     row("image changes in the last 500 iterations", lambda s: str(s["image_changes_in_last_500_iterations"]))
-    row("turn of the pursuer's path (deg), wrong heads fixed at the next snapshot", lambda s: "{:.0f} [{:.0f}, {:.0f}]".format(*s["turn_deg_of_wrong_heads_fixed_at_next_snapshot"]))
-    row("turn (deg), wrong heads not fixed at the next snapshot", lambda s: "{:.0f} [{:.0f}, {:.0f}]".format(*s["turn_deg_of_wrong_heads_not_fixed_at_next_snapshot"]))
-    row("heads stuck on a wrong image, uncaptured: n, range of m", lambda s: f"{s['final_classes']['wrong_escaped']}, {s['m_of_wrong_escaped_heads_min_max'][0]:.2f} to {s['m_of_wrong_escaped_heads_min_max'][1]:.2f}")
-    row("largest m of any head on a wrong image", lambda s: f"{s['m_max_of_any_wrong_head']:.2f}")
-    row("right-image fraction for m < Δv t_max / m ≥ Δv t_max", lambda s: "{:.0f} % / {:.0f} %".format(*(100 * x for x in s["right_frac_below_and_above_dv_tmax"])))
+    f3 = lambda v: "–" if v is None else "{:.0f} [{:.0f}, {:.0f}]".format(*v)                     # noqa: E731
+    pct = lambda x: "–" if x != x else f"{100 * x:.0f} %"                                         # noqa: E731
+    sh = lambda d: "–" if not d["n"] else "{:.2f} / {:.2f}".format(d["measured"][0], d["predicted"][0]) + (f" (r = {d['corr']:.2f})" if d["corr"] is not None and d["corr"] == d["corr"] else "")   # noqa: E731
+    row("turn of the pursuer's path (deg), wrong heads fixed at the next snapshot", lambda s: f3(s["turn_deg_of_wrong_heads_fixed_at_next_snapshot"]))
+    row("turn (deg), wrong heads not fixed at the next snapshot", lambda s: f3(s["turn_deg_of_wrong_heads_not_fixed_at_next_snapshot"]))
+    row("heads stuck on a wrong image, uncaptured: n, range of m", lambda s: f"{s['final_classes']['wrong_escaped']}" + (
+        ", {:.2f} to {:.2f}".format(*s["m_of_wrong_escaped_heads_min_max"]) if s["m_of_wrong_escaped_heads_min_max"] else ""))
+    row("largest m of any head on a wrong image", lambda s: "–" if s["m_max_of_any_wrong_head"] is None else f"{s['m_max_of_any_wrong_head']:.2f}")
+    row("right-image fraction for m < Δv t_max / m ≥ Δv t_max", lambda s: " / ".join(pct(x) for x in s["right_frac_below_and_above_dv_tmax"]))
     row("heads on a wrong image with m ≥ Δv t_max", lambda s: f"{s['n_wrong_above_dv_tmax']} of {s['n_above_dv_tmax']}")
     row("heads on a wrong image: escaped / captured late (T_c / V*)", lambda s: f"{s['final_classes']['wrong_escaped']} / {s['final_classes']['wrong_captured']}" + (
         " ({:.2f})".format(s["Tc_over_Vstar_wrong_captured"][0]) if s["Tc_over_Vstar_wrong_captured"] else ""))
-    row("all heads on a wrong image: share of the time in play pulling the right way, measured / t*/min(T_B, t_max)", lambda s: "{:.2f} / {:.2f} (r = {:.2f})".format(
-        s["all_wrong_heads_right_way_share_measured_vs_general_prediction"]["measured"][0], s["all_wrong_heads_right_way_share_measured_vs_general_prediction"]["predicted"][0],
-        s["all_wrong_heads_right_way_share_measured_vs_general_prediction"]["corr"]))
-    row("stuck heads: share of the episode pulling the right way, measured / m/(2Δv t_max)", lambda s: "{:.2f} / {:.2f} (r = {:.2f})".format(
-        s["stuck_heads_right_way_share_measured_vs_predicted"]["measured"][0], s["stuck_heads_right_way_share_measured_vs_predicted"]["predicted"][0], s["stuck_heads_right_way_share_measured_vs_predicted"]["corr"]))
+    row("all heads on a wrong image: share of the time in play pulling the right way, measured / t*/min(T_B, t_max)", lambda s: sh(s["all_wrong_heads_right_way_share_measured_vs_general_prediction"]))
+    row("stuck heads: share of the episode pulling the right way, measured / m/(2Δv t_max)", lambda s: sh(s["stuck_heads_right_way_share_measured_vs_predicted"]))
     open(os.path.join(HERE, f"summary{sfx}.md"), "w").write("\n".join(L) + "\n"); print("\n".join(L))
     figure_H4(G, S, EX, sfx); figure_H5(G, S, T, EX, sfx)
     json.dump(S, open(os.path.join(HERE, f"summary{sfx}.json"), "w"), indent=1)
