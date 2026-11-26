@@ -147,7 +147,7 @@ one realisation of the body. The D1 body at Δv = 0.3 has itself only 8 of its 1
 Same three commands with `--dv 0.1`; outputs `summary_dv0.10.md`, `figs/H5_gradient_dv0.10.pdf`,
 `figs/H4_turning_dv0.10.pdf`. The reach is 0.48: only 1 of the 16 training heads of each body is capturable (both
 bodies capture it, by the right image, and converge to the same latents: Gram PR 1.94 and 1.96, pursuer latent time
-variation 54 % and 1.8 %), and 188 of the 1,024 new ICs are capturable. Every one of them has m ≥ 1.04, far above
+variation 54 % and 1.8 %), and 188 of the 1,024 new ICs are capturable. Every one of them has m ≥ 1.06, far above
 the critical margin Δv t_max = 0.4, so the formula predicts that the D1 body loses none.
 
 | D1 body, D1 protocol | Δv = 0.1 | Δv = 0.2 | Δv = 0.3 |
