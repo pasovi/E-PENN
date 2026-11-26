@@ -1,0 +1,433 @@
+{
+ "D1": {
+  "label": "D1 body, D1 protocol (benchmark)",
+  "n_capturable": 616,
+  "latent_time_variation_P": 0.5552465116816033,
+  "latent_time_variation_E": 0.3445794018713255,
+  "final_right_image_frac": 0.9123376623376623,
+  "final_captured_capturable": 0.9090909090909091,
+  "final_captured_uncapturable": 0.0,
+  "final_classes": {
+   "right_captured": 560,
+   "right_escaped": 2,
+   "wrong_captured": 0,
+   "wrong_escaped": 54
+  },
+  "wrong_at_start_of_selfplay": 362,
+  "of_those_right_at_the_end": 0.8701657458563536,
+  "right_at_start_of_selfplay_still_right": 0.9724409448818898,
+  "heads_settled_by_iteration": {
+   "500": 0.6396103896103896,
+   "3500": 0.935064935064935,
+   "7000": 0.9805194805194806,
+   "10500": 0.9935064935064936
+  },
+  "image_changes_in_last_500_iterations": 2,
+  "turn_deg_of_wrong_heads_fixed_at_next_snapshot": [
+   240.25495269730834,
+   141.83609881271997,
+   410.3302062345961
+  ],
+  "turn_deg_of_wrong_heads_not_fixed_at_next_snapshot": [
+   77.35645814620742,
+   38.63867684658051,
+   204.95678109918813
+  ],
+  "n_fix_events": 460,
+  "m_of_wrong_escaped_heads_min_max": [
+   0.3051152939238362,
+   0.6871196966745156
+  ],
+  "m_max_of_any_wrong_head": 0.6871196966745156,
+  "right_frac_by_m": {
+   "0.2-0.4": [
+    0.625,
+    32
+   ],
+   "0.4-0.6": [
+    0.7053571428571429,
+    112
+   ],
+   "0.6-0.7": [
+    0.881578947368421,
+    76
+   ],
+   "0.7-0.8": [
+    1.0,
+    48
+   ],
+   "0.8-1.0": [
+    1.0,
+    112
+   ],
+   "1.0-1.2": [
+    1.0,
+    92
+   ],
+   "1.2-2.1": [
+    1.0,
+    144
+   ]
+  },
+  "stuck_heads_right_way_share_measured_vs_predicted": {
+   "n": 54,
+   "measured": [
+    0.30000000000000004,
+    0.27692307692307694,
+    0.36923076923076925
+   ],
+   "predicted": [
+    0.30373158777231307,
+    0.2579804416252793,
+    0.34989809712309633
+   ],
+   "corr": 0.9057671249740655,
+   "median_abs_difference": 0.007084981060605844
+  },
+  "example_d_right_way_share": 0.7076923076923077
+ },
+ "D4": {
+  "label": "D4 body, D4 protocol (benchmark)",
+  "n_capturable": 616,
+  "latent_time_variation_P": 0.0012817449277831017,
+  "latent_time_variation_E": 0.004202903649723644,
+  "final_right_image_frac": 0.7386363636363636,
+  "final_captured_capturable": 0.8717532467532467,
+  "final_captured_uncapturable": 0.16176470588235295,
+  "final_classes": {
+   "right_captured": 431,
+   "right_escaped": 24,
+   "wrong_captured": 106,
+   "wrong_escaped": 55
+  },
+  "wrong_at_start_of_selfplay": 406,
+  "of_those_right_at_the_end": 0.6600985221674877,
+  "right_at_start_of_selfplay_still_right": 0.8904761904761904,
+  "heads_settled_by_iteration": {
+   "500": 0.3051948051948052,
+   "3500": 0.551948051948052,
+   "7000": 0.7126623376623377,
+   "10500": 0.8311688311688312
+  },
+  "image_changes_in_last_500_iterations": 24,
+  "turn_deg_of_wrong_heads_fixed_at_next_snapshot": [
+   10.167821909600372,
+   5.35488601959503,
+   17.96441924221751
+  ],
+  "turn_deg_of_wrong_heads_not_fixed_at_next_snapshot": [
+   8.457337909126068,
+   4.603449329296614,
+   15.627172404837467
+  ],
+  "n_fix_events": 638,
+  "m_of_wrong_escaped_heads_min_max": [
+   0.3051152939238362,
+   0.8943300123234453
+  ],
+  "m_max_of_any_wrong_head": 1.8076849534534436,
+  "right_frac_by_m": {
+   "0.2-0.4": [
+    0.46875,
+    32
+   ],
+   "0.4-0.6": [
+    0.5535714285714286,
+    112
+   ],
+   "0.6-0.7": [
+    0.6447368421052632,
+    76
+   ],
+   "0.7-0.8": [
+    0.7708333333333334,
+    48
+   ],
+   "0.8-1.0": [
+    0.7589285714285714,
+    112
+   ],
+   "1.0-1.2": [
+    0.8804347826086957,
+    92
+   ],
+   "1.2-2.1": [
+    0.875,
+    144
+   ]
+  },
+  "stuck_heads_right_way_share_measured_vs_predicted": {
+   "n": 55,
+   "measured": [
+    0.2923076923076923,
+    0.2,
+    0.3615384615384616
+   ],
+   "predicted": [
+    0.27329739062243585,
+    0.2579804416252793,
+    0.35063717788163684
+   ],
+   "corr": 0.4938380992350763,
+   "median_abs_difference": 0.00930294129760234
+  }
+ },
+ "D1_protD4": {
+  "label": "D1 body, D4 protocol",
+  "n_capturable": 616,
+  "latent_time_variation_P": 0.5552465116816033,
+  "latent_time_variation_E": 0.3445794018713255,
+  "final_right_image_frac": 0.9107142857142857,
+  "final_captured_capturable": 0.9107142857142857,
+  "final_captured_uncapturable": 0.007352941176470588,
+  "final_classes": {
+   "right_captured": 561,
+   "right_escaped": 0,
+   "wrong_captured": 0,
+   "wrong_escaped": 55
+  },
+  "wrong_at_start_of_selfplay": 362,
+  "of_those_right_at_the_end": 0.8591160220994475,
+  "right_at_start_of_selfplay_still_right": 0.984251968503937,
+  "heads_settled_by_iteration": {
+   "500": 0.3457792207792208,
+   "3500": 0.8392857142857143,
+   "7000": 0.9935064935064936,
+   "10500": 0.9983766233766234
+  },
+  "image_changes_in_last_500_iterations": 1,
+  "turn_deg_of_wrong_heads_fixed_at_next_snapshot": [
+   185.92350978759765,
+   100.66554543376043,
+   334.55279832216536
+  ],
+  "turn_deg_of_wrong_heads_not_fixed_at_next_snapshot": [
+   260.4889592817352,
+   71.52239801847354,
+   713.9829154359328
+  ],
+  "n_fix_events": 468,
+  "m_of_wrong_escaped_heads_min_max": [
+   0.3051152939238362,
+   0.6871196966745156
+  ],
+  "m_max_of_any_wrong_head": 0.6871196966745156,
+  "right_frac_by_m": {
+   "0.2-0.4": [
+    0.59375,
+    32
+   ],
+   "0.4-0.6": [
+    0.7232142857142857,
+    112
+   ],
+   "0.6-0.7": [
+    0.8552631578947368,
+    76
+   ],
+   "0.7-0.8": [
+    1.0,
+    48
+   ],
+   "0.8-1.0": [
+    1.0,
+    112
+   ],
+   "1.0-1.2": [
+    1.0,
+    92
+   ],
+   "1.2-2.1": [
+    1.0,
+    144
+   ]
+  },
+  "stuck_heads_right_way_share_measured_vs_predicted": {
+   "n": 55,
+   "measured": [
+    0.2923076923076923,
+    0.27692307692307694,
+    0.36923076923076925
+   ],
+   "predicted": [
+    0.27329739062243585,
+    0.2579804416252793,
+    0.3513762586401774
+   ],
+   "corr": 0.9890656555870434,
+   "median_abs_difference": 0.006920949292001155
+  }
+ },
+ "D4_protD1": {
+  "label": "D4 body, D1 protocol",
+  "n_capturable": 616,
+  "latent_time_variation_P": 0.0012817449277831017,
+  "latent_time_variation_E": 0.004202903649723644,
+  "final_right_image_frac": 0.7337662337662337,
+  "final_captured_capturable": 0.7126623376623377,
+  "final_captured_uncapturable": 0.024509803921568627,
+  "final_classes": {
+   "right_captured": 377,
+   "right_escaped": 75,
+   "wrong_captured": 62,
+   "wrong_escaped": 102
+  },
+  "wrong_at_start_of_selfplay": 443,
+  "of_those_right_at_the_end": 0.6975169300225733,
+  "right_at_start_of_selfplay_still_right": 0.8265895953757225,
+  "heads_settled_by_iteration": {
+   "500": 0.29383116883116883,
+   "3500": 0.4675324675324675,
+   "7000": 0.6331168831168831,
+   "10500": 0.7711038961038961
+  },
+  "image_changes_in_last_500_iterations": 37,
+  "turn_deg_of_wrong_heads_fixed_at_next_snapshot": [
+   2.4593082607949865,
+   1.1702673137123047,
+   6.3483270475048315
+  ],
+  "turn_deg_of_wrong_heads_not_fixed_at_next_snapshot": [
+   2.781328322813191,
+   1.2195803463456243,
+   7.335584253064315
+  ],
+  "n_fix_events": 752,
+  "m_of_wrong_escaped_heads_min_max": [
+   0.3051152939238362,
+   1.2054101632747933
+  ],
+  "m_max_of_any_wrong_head": 1.560553232596607,
+  "right_frac_by_m": {
+   "0.2-0.4": [
+    0.4375,
+    32
+   ],
+   "0.4-0.6": [
+    0.4375,
+    112
+   ],
+   "0.6-0.7": [
+    0.5921052631578947,
+    76
+   ],
+   "0.7-0.8": [
+    0.75,
+    48
+   ],
+   "0.8-1.0": [
+    0.8392857142857143,
+    112
+   ],
+   "1.0-1.2": [
+    0.8804347826086957,
+    92
+   ],
+   "1.2-2.1": [
+    0.9236111111111112,
+    144
+   ]
+  },
+  "stuck_heads_right_way_share_measured_vs_predicted": {
+   "n": 102,
+   "measured": [
+    0.27692307692307694,
+    0.2,
+    0.35384615384615387
+   ],
+   "predicted": [
+    0.32760556341392244,
+    0.2627799156485578,
+    0.40165237011831145
+   ],
+   "corr": 0.09416815248852141,
+   "median_abs_difference": 0.026425337085686562
+  }
+ },
+ "D1const": {
+  "label": "D1 body, latent frozen in time, D1 protocol",
+  "n_capturable": 616,
+  "latent_time_variation_P": 1.3322676295501878e-15,
+  "latent_time_variation_E": 0.0,
+  "final_right_image_frac": 0.5957792207792207,
+  "final_captured_capturable": 0.4935064935064935,
+  "final_captured_uncapturable": 0.19362745098039216,
+  "final_classes": {
+   "right_captured": 189,
+   "right_escaped": 178,
+   "wrong_captured": 115,
+   "wrong_escaped": 134
+  },
+  "wrong_at_start_of_selfplay": 444,
+  "of_those_right_at_the_end": 0.509009009009009,
+  "right_at_start_of_selfplay_still_right": 0.8197674418604651,
+  "heads_settled_by_iteration": {
+   "500": 0.6785714285714286,
+   "3500": 0.8246753246753247,
+   "7000": 0.9188311688311688,
+   "10500": 0.9691558441558441
+  },
+  "image_changes_in_last_500_iterations": 3,
+  "turn_deg_of_wrong_heads_fixed_at_next_snapshot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "turn_deg_of_wrong_heads_not_fixed_at_next_snapshot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "n_fix_events": 311,
+  "m_of_wrong_escaped_heads_min_max": [
+   0.3051152939238362,
+   1.3763097141101583
+  ],
+  "m_max_of_any_wrong_head": 1.8076849534534436,
+  "right_frac_by_m": {
+   "0.2-0.4": [
+    0.46875,
+    32
+   ],
+   "0.4-0.6": [
+    0.35714285714285715,
+    112
+   ],
+   "0.6-0.7": [
+    0.4605263157894737,
+    76
+   ],
+   "0.7-0.8": [
+    0.3541666666666667,
+    48
+   ],
+   "0.8-1.0": [
+    0.6160714285714286,
+    112
+   ],
+   "1.0-1.2": [
+    0.75,
+    92
+   ],
+   "1.2-2.1": [
+    0.8472222222222222,
+    144
+   ]
+  },
+  "stuck_heads_right_way_share_measured_vs_predicted": {
+   "n": 134,
+   "measured": [
+    0.27692307692307694,
+    0.2,
+    0.35384615384615387
+   ],
+   "predicted": [
+    0.37539062333154255,
+    0.3183009527302241,
+    0.45063056836608745
+   ],
+   "corr": 0.053355350855580325,
+   "median_abs_difference": 0.06535545023088418
+  }
+ }
+}

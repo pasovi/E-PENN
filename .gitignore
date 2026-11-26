@@ -8,3 +8,4 @@ original_paper_reproduction/rev2/summary/build.log
 torch_actor/checks_smoke/
 torch_actor/paper_smoke/
 torch_actor/*_smoke/
+torch_actor/transfer_learning/mechanisms/snapshots/

@@ -165,3 +165,11 @@ Every error of the D1 benchmark, in training and in transfer, is a false negativ
 chases a non-nearest image); there is no false positive in any D1 case. The MH false negatives sit at small image
 margin too (median m = 0.45 against 0.72 for the true positives), so the transfer fails exactly where, and as often
 as, the multi-head training itself does.
+
+## Mechanisms (`mechanisms/`, 26 Nov 2026)
+
+[`mechanisms/`](mechanisms/README.md) re-runs the two baseline transfers with snapshots of the heads, plus three
+controls (protocols swapped between the bodies, and the D1 latent frozen in time), to test why the D1 body transfers
+better (time variation of the latent: 91 % of heads on the right image, 60 % once the latent is frozen in time) and
+why the failures sit near the cut locus (during a wrong-image chase the loss points to the right image only for the
+first m / (2 Δv) of the episode).
