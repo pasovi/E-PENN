@@ -26,7 +26,7 @@ this pursuer may move slower than v_P (it does not: median speed 1.00 v_P in eve
 |---|---|
 | `feedback.py` | the policies, the step-by-step rollout of both players (`rollout_fb`; with the open policy it equals `../perp.rollout_perp` to machine zero), `train` |
 | `run_feedback.py` | one grid: `--policy skip|gain|headless --variant same|random|learned --body D1|D4` → `results/<policy>_<variant>[_<body>].npz`, `_train.json` |
-| `make_figures_feedback.py` | scoring (`results/<name>.json`), `figs/<name>_overview.pdf` (trajectories of run (init 0, IC 0) on the periodic flat torus, the `torus_panel` of `../make_figures.py`: paths wrap at the edges, ▲ marks a change of the nearest pursuer image), `figs/summary_feedback.pdf`, `summary_feedback.md`, `.json` |
+| `make_figures_feedback.py` | scoring (`results/<name>.json`), `figs/<name>_overview.pdf` (trajectories of run (init 0, IC 0) on the periodic flat torus, the `torus_panel` of `../make_figures.py`: paths wrap at the edges, ▲ marks a change of the nearest pursuer image; capture time against initial distance coloured by class, with a histogram of T_c / optimum and the number of heads on the optimum, late and not captured; the learned V with histograms of its rotation angle and conformality and the number of runs within 15° of ±J), `figs/summary_feedback.pdf`, `summary_feedback.md`, `.json` |
 
 ```bash
 python3 torch_actor/non_optimal_perp_E_play/feedback/run_feedback.py --policy gain --variant random --body D4

@@ -156,6 +156,41 @@ def torus_panel(ax, g, cfg, heads=None):
                  "grey dashed: cut locus of the pursuer start;  ▲: the nearest pursuer image changes", fontsize=8)
 
 
+C_ON, C_LATE, C_ESC = "#2a9d8f", "#e76f51", "0.15"      # heads on the optimum, late, not captured
+
+
+def capture_panel(ax, d0, Tc, cfg, title, free_game=False):
+    """Capture time against the initial distance for every head of a grid, coloured by class (on the pure-pursuit
+    optimum: T_c <= 1.05 optimum; late; not captured, drawn at t_max), with the number of heads of each class in the
+    legend, and on top a histogram of T_c / optimum: the points on the line overlap, the histogram counts them."""
+    from mpl_toolkits.axes_grid1 import make_axes_locatable
+    d0, Tc = np.ravel(d0), np.ravel(Tc); opt = (d0 - cfg.eps) / cfg.v_P; n = len(Tc)
+    esc = np.isnan(Tc); on = ~esc & (Tc <= 1.05 * opt); late = ~esc & ~on
+    lab = lambda txt, m: f"{txt}: {int(m.sum()):,} heads ({100 * m.mean():.1f} %)"                       # noqa: E731
+    ax.scatter(d0[on], Tc[on], s=5, color=C_ON, alpha=0.5, linewidths=0)
+    ax.scatter(d0[late], Tc[late], s=6, color=C_LATE, alpha=0.7, linewidths=0)
+    ax.scatter(d0[esc], np.full(esc.sum(), cfg.t_max), s=14, color=C_ESC, marker="x", linewidths=0.8, alpha=0.7)
+    xx = np.linspace(cfg.eps, np.sqrt(2), 50); ax.plot(xx, (xx - cfg.eps) / cfg.v_P, "k-", lw=1.2)
+    if free_game:
+        ax.plot(xx, (xx - cfg.eps) / (cfg.v_P - cfg.v_E), color="0.6", lw=1, ls="--")
+    ax.set_ylim(0, cfg.t_max + 0.15); ax.set_xlim(0.3, 1.45); ax.grid(alpha=0.3); ax.set_ylabel("capture time (× at $t_{max}$: not captured)")
+    ax.set_xlabel("initial distance $|\\Delta_0|$\nblack line: pure-pursuit optimum $(|\\Delta_0| - \\varepsilon)/v_P$" + ("; grey dashed: $V^*$ of the free game" if free_game else ""), fontsize=9)
+    top = make_axes_locatable(ax).append_axes("top", size="45%", pad=0.5)
+    w = 0.05; edges = np.arange(0.95, 4.0 + w / 2, w); ratio = np.clip((Tc / opt)[~esc], None, 4.0 - w / 2)
+    cnt, _ = np.histogram(ratio, edges)
+    top.bar(edges[:-1], cnt, w, align="edge", color=[C_ON if e < 1.05 - 1e-9 else C_LATE for e in edges[:-1]], lw=0)
+    top.bar(4.2, esc.sum(), 0.2, color=C_ESC, lw=0)
+    top.axvline(1.05, color="k", lw=0.7, ls=":")
+    top.set_yscale("log"); top.set_ylim(0.6, 300 * n); top.set_xlim(0.9, 4.4); top.set_xticks([1, 1.5, 2, 2.5, 3, 3.5, 4, 4.2]); top.set_xticklabels(["1", "1.5", "2", "2.5", "3", "3.5", "≥ 4", "not\ncapt."], fontsize=7.5)
+    top.set_yticks([1, 10, 100, 1000]); top.tick_params(axis="y", labelsize=7.5); top.grid(alpha=0.3); top.set_ylabel("heads", fontsize=8)
+    top.set_xlabel("$T_c$ / optimum (bins of 0.05; dotted: 1.05)", fontsize=8, labelpad=1)
+    kw = dict(transform=top.transAxes, fontsize=8, va="top", ha="left", fontweight="bold")
+    top.text(0.09, 0.96, lab("on the optimum ($T_c \\leq 1.05\\times$)", on), color=C_ON, **kw)
+    top.text(0.09, 0.83, lab("late", late), color=C_LATE, **kw)
+    top.text(0.09, 0.70, lab("not captured", esc), color=C_ESC, **kw)
+    top.set_title(title, fontsize=9)
+
+
 def overview(name, label, body, base):
     r = json.load(open(os.path.join(RES, name + ".json"))); z = np.load(os.path.join(RES, name + ".npz"))
     cfg = pt.Config(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in r["config"].items()}); mode = r["mode"]; s = r["summary"]
@@ -182,12 +217,8 @@ def overview(name, label, body, base):
     # (c) capture times, all runs
     ax = axes[0, 2]
     d0a = np.concatenate([p["d0"] for p in r["per_run"]]); Tca = np.concatenate([[np.nan if v is None else v for v in p["Tc"]] for p in r["per_run"]])
-    ax.scatter(d0a, np.where(np.isnan(Tca), cfg.t_max, Tca), s=5, color=COL[r["variant"]], alpha=0.5, linewidths=0, label="trained pursuer: $T_c$ (escapes at $t_{max}$)")
-    xx = np.linspace(cfg.eps, np.sqrt(2), 50); ax.plot(xx, (xx - cfg.eps) / cfg.v_P, "k-", lw=1.2, label="$(|\\Delta_0| - \\varepsilon)/v_P$ (pure pursuit)")
-    ax.plot(xx, (xx - cfg.eps) / (cfg.v_P - cfg.v_E), color="0.6", lw=1, ls="--", label="$V^*$ of the free game")
-    ax.set_ylim(0, cfg.t_max + 0.15); ax.set_xlim(0.3, 1.45); ax.grid(alpha=0.3); ax.set_xlabel("initial distance $|\\Delta_0|$"); ax.set_ylabel("capture time"); ax.legend(fontsize=8, loc="center right")
-    ax.set_title(f"all {s['n_heads']} heads: {100 * s['captured_frac']:.1f} % captured, {s['runs_all_captured']} / {s['n_runs']} runs capture all;\n"
-                 f"$T_c$ / pure pursuit = {s['Tc_over_V_perp_captured'][0]:.3f} [{s['Tc_over_V_perp_captured'][1]:.3f}, {s['Tc_over_V_perp_captured'][2]:.3f}]", fontsize=9)
+    capture_panel(ax, d0a, Tca, cfg, f"all {s['n_heads']} heads: {100 * s['captured_frac']:.1f} % captured, {s['runs_all_captured']} / {s['n_runs']} runs capture all;\n"
+                  f"$T_c$ / pure pursuit = {s['Tc_over_V_perp_captured'][0]:.3f} [{s['Tc_over_V_perp_captured'][1]:.3f}, {s['Tc_over_V_perp_captured'][2]:.3f}]", free_game=True)
     # (d) pursuit error
     ax = axes[0, 3]
     pe = np.concatenate([p["pursuit_error_deg"] for p in r["per_run"]]); ca = np.concatenate([p["captured"] for p in r["per_run"]])

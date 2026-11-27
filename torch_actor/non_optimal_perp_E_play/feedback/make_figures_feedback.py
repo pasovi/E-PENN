@@ -27,7 +27,7 @@ sys.path.insert(0, HERE)
 import feedback as fb  # noqa: E402
 pp, pt = fb.pp, fb.pt
 sys.path.insert(0, fb.PERP)
-from make_figures import torus_panel  # noqa: E402  (trajectories on the periodic flat torus, as in ../figs)
+from make_figures import torus_panel, capture_panel  # noqa: E402  (trajectories on the periodic flat torus, as in ../figs)
 RES = os.environ.get("FB_RES", os.path.join(HERE, "results")); FIG = os.environ.get("FB_FIG", os.path.join(HERE, "figs"))
 VARIANTS = [("same", "same sense"), ("random", "random frozen sense"), ("learned", "learned evader")]
 POLICIES = [("skip", "linear skip"), ("gain", "gain head"), ("headless", "headless")]
@@ -146,18 +146,36 @@ def score(name, policy, variant, bodyname):
                    tf=tf if has_body else None, A=A, amp=amp, **extra)
 
 
+def V_panel(fig, ax, angV, conf, capfrac):
+    """The learned feedback matrix V, one point per run: rotation angle against conformality, with a histogram of
+    each on the margins (the points overlap) and the number of runs within 15 deg of -J and of +J."""
+    from mpl_toolkits.axes_grid1 import make_axes_locatable
+    sc = ax.scatter(angV, conf, c=capfrac, cmap="viridis", vmin=0.5, vmax=1, s=22, alpha=0.8, zorder=3)
+    div = make_axes_locatable(ax); top = div.append_axes("top", size="28%", pad=0.08, sharex=ax); right = div.append_axes("right", size="22%", pad=0.08, sharey=ax)
+    cax = div.append_axes("right", size="4%", pad=0.12); fig.colorbar(sc, cax=cax, label="heads captured in the run")
+    top.hist(angV, bins=np.arange(-180, 181, 5), color="0.35"); right.hist(conf, bins=np.arange(0, 1.0001, 0.02), orientation="horizontal", color="0.35")
+    for a0, nm, ha in ((-90, "$-J$", "right"), (90, "$+J$", "left")):
+        nin = int((np.abs(angV - a0) <= 15).sum())
+        for A in (ax, top):
+            A.axvspan(a0 - 15, a0 + 15, color="#f4d35e", alpha=0.35, lw=0, zorder=0); A.axvline(a0, color="0.4", ls=":", lw=1)
+        top.text(-176 if ha == "right" else 176, 0.96, f"{nin} runs within 15° of {nm}", transform=top.get_xaxis_transform(), fontsize=7.5, va="top",
+                 ha="left" if ha == "right" else "right", fontweight="bold")
+    top.set_ylim(0, 1.4 * top.get_ylim()[1])
+    n98 = int((conf > 0.98).sum()); right.text(0.95, 0.93, f"{n98} runs\nabove\n0.98", transform=right.transAxes, fontsize=8, va="top", ha="right", fontweight="bold")
+    ax.set_xlim(-180, 180); ax.set_ylim(0, 1.03); ax.set_xticks(range(-180, 181, 90)); ax.grid(alpha=0.3)
+    ax.set_xlabel("rotation angle of $V$ [deg]  (pure pursuit: $-J$, −90°)"); ax.set_ylabel("conformality of $V$ (1 = rotation × scale)")
+    top.tick_params(labelbottom=False, labelsize=7.5); right.tick_params(labelleft=False, labelsize=7.5); top.set_ylabel("runs", fontsize=8); right.set_xlabel("runs", fontsize=8); top.grid(alpha=0.3); right.grid(alpha=0.3)
+    right.set_xlim(0, len(angV)); right.set_xticks([len(angV) // 2, len(angV)])
+    top.set_title(f"the learned $V$, one point per run ({len(angV)} runs)\nyellow: within 15° of $\\pm J$; histograms in bins of 5° and 0.02", fontsize=9)
+
+
 def overview(name, policy, variant, bodyname, s, e):
     cfg, g, Tc, k = e["cfg"], e["g"], e["Tc"], e["k"]; cols = plt.get_cmap("tab20").colors; c = COL[policy]
     plab, vlab = dict(POLICIES)[policy], dict(VARIANTS)[variant]
     fig, axes = plt.subplots(2, 3, figsize=(17, 9.5))
     torus_panel(axes[0, 0], dict(xE=g["xE"][0], xP=g["xP"][0], d=g["d"][0], x0=e["z"]["x_E0"][0]), cfg)
-    ax = axes[0, 1]
-    ax.scatter(e["d0"].ravel(), np.where(np.isnan(Tc), cfg.t_max, Tc).ravel(), s=5, color=c, alpha=0.5, linewidths=0, label="trained pursuer: $T_c$ (escapes at $t_{max}$)")
-    xx = np.linspace(cfg.eps, np.sqrt(2), 50); ax.plot(xx, (xx - cfg.eps) / cfg.v_P, "k-", lw=1.2, label="$(|\\Delta_0| - \\varepsilon)/v_P$ (pure pursuit)")
-    ax.set_ylim(0, cfg.t_max + 0.15); ax.set_xlim(0.3, 1.45); ax.grid(alpha=0.3); ax.set_xlabel("initial distance $|\\Delta_0|$"); ax.set_ylabel("capture time"); ax.legend(fontsize=8)
-    ax.set_title(f"{100 * s['captured_frac']:.1f} % captured, {s['runs_all_captured']} / {s['n_runs']} runs capture all; $T_c$ / optimum {s['Tc_over_optimum'][0]:.3f} "
-                 f"[{s['Tc_over_optimum'][1]:.3f}, {s['Tc_over_optimum'][2]:.3f}];\n{100 * s['on_optimum_frac']:.0f} % on the optimum, {100 * s['late_frac']:.0f} % late, "
-                 f"pursuit error {s['pursuit_error_deg'][0]:.1f}°", fontsize=9)
+    capture_panel(axes[0, 1], e["d0"], Tc, cfg, f"{100 * s['captured_frac']:.1f} % captured, {s['runs_all_captured']} / {s['n_runs']} runs capture all; $T_c$ / optimum {s['Tc_over_optimum'][0]:.3f} "
+                  f"[{s['Tc_over_optimum'][1]:.3f}, {s['Tc_over_optimum'][2]:.3f}]; pursuit error {s['pursuit_error_deg'][0]:.1f}°")
     ax = axes[0, 2]; z = e["z"]; it, cf, LP = z["hist_iteration"], z["hist_captured_frac"], z["hist_L_P"]
     ax.fill_between(it, 100 * np.percentile(cf, 25, 1), 100 * np.percentile(cf, 75, 1), color=c, alpha=0.25); ax.plot(it, 100 * cf.mean(1), color=c, lw=1.6, label="heads captured, mean (band: IQR)")
     ax.set_ylim(0, 103); ax.set_xlabel("iteration"); ax.set_ylabel("% of heads captured"); ax.grid(alpha=0.3)
@@ -172,14 +190,7 @@ def overview(name, policy, variant, bodyname, s, e):
     else:
         ax.hist(e["perr"].ravel(), bins=np.linspace(0, 90, 46), color=c); ax.set_yscale("log"); ax.set_xlabel("mean pursuit error before capture [deg]"); ax.set_ylabel("heads"); ax.grid(alpha=0.3)
         ax.set_title("pursuit error per head (no body in this policy)", fontsize=9)
-    ax = axes[1, 1]
-    angV = np.array([r["V_angle_deg"] for r in e["recs"]]); conf = np.array([r["V_conformality"] for r in e["recs"]])
-    sc = ax.scatter(angV, conf, c=[r["captured_frac"] for r in e["recs"]], cmap="viridis", vmin=0.5, vmax=1, s=22)
-    for a0 in (-90, 90):
-        ax.axvline(a0, color="0.4", ls=":", lw=1)
-    ax.set_xlim(-180, 180); ax.set_ylim(0, 1.03); ax.set_xlabel("rotation angle of $V$ [deg]  (pure pursuit: $-J$, −90°)"); ax.set_ylabel("conformality of $V$ (1 = rotation × scale)")
-    ax.grid(alpha=0.3); fig.colorbar(sc, ax=ax, label="heads captured in the run")
-    ax.set_title(f"the learned $V$, one point per run: {100 * s['V_within_15deg_of_minus_J']:.0f} % within 15° of $-J$, {100 * s['V_within_15deg_of_plus_J']:.0f} % within 15° of $+J$", fontsize=9)
+    V_panel(fig, axes[1, 1], np.array([r["V_angle_deg"] for r in e["recs"]]), np.array([r["V_conformality"] for r in e["recs"]]), [r["captured_frac"] for r in e["recs"]])
     ax = axes[1, 2]
     if policy == "skip":
         vals = [s["captured_frac"], s["ablation_open_loop_term_only_captured_frac"], s["ablation_feedback_term_only_captured_frac"]]

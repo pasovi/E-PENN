@@ -27,7 +27,7 @@ rotates at rate s v_E / d(t), so the open-loop pursuer has to output a logarithm
 | `perp.py` | the sequential rollout (`rollout_perp`: the baseline's trapezoidal step, the evader's end-of-step heading taken at the Euler-predicted position; the pursuer's gradient flows through the evader's reaction), the analytic spiral and a closed-loop pure-pursuit reference, `train`, and the statistics before capture (`pr_inplay`, `evaluate`, `summarise`) |
 | `run.py` | one grid: `--variant same|random|learned --body D1|D4` → `results/<variant>_<body>.npz` (parameters, ICs, senses, history) and `.json` (config, ensemble summary, per-run records) |
 | `step_ratio.py` | the 3:1 against 1:1 comparison of the learned variant: `summary_step_ratio.md`, `.json`, `figs/learned_<body>_1to1_overview.pdf` |
-| `make_figures.py` | `figs/<variant>_<body>_overview.pdf` (trajectories drawn on the flat torus, `torus_panel`), `figs/summary_pr.pdf`, `summary.md`, `summary.json`; also recomputes the two free-game baselines with the same before-capture definitions (`results/baseline_inplay.json`) |
+| `make_figures.py` | `figs/<variant>_<body>_overview.pdf` (trajectories drawn on the flat torus, `torus_panel`; capture times coloured by class with a histogram of T_c / optimum and the count of each class, `capture_panel`), `figs/summary_pr.pdf`, `summary.md`, `summary.json`; also recomputes the two free-game baselines with the same before-capture definitions (`results/baseline_inplay.json`) |
 
 ```bash
 python3 torch_actor/non_optimal_perp_E_play/run.py --variant same --body D1
