@@ -3,7 +3,7 @@
 For every results/<policy>_<variant>[_<body>].npz written by run_feedback.py:
   results/<name>.json          ensemble summary and per-run records (game against the pure-pursuit optimum, statistics
                                before capture, the feedback matrix V, ablations of `skip`, the gains of `gain`)
-  figs/<name>_overview.pdf     trajectories, capture times, training history, latent, V, and a policy-specific panel
+  figs/<name>_overview.pdf     trajectories on the flat torus, capture times, training history, latent, V, and a policy-specific panel
 and across cases:
   figs/summary_feedback.pdf    open loop (../) against skip, gain and headless, per evader variant
   summary_feedback.md, .json   the tables of the README
@@ -26,6 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import feedback as fb  # noqa: E402
 pp, pt = fb.pp, fb.pt
+sys.path.insert(0, fb.PERP)
+from make_figures import torus_panel  # noqa: E402  (trajectories on the periodic flat torus, as in ../figs)
 RES = os.environ.get("FB_RES", os.path.join(HERE, "results")); FIG = os.environ.get("FB_FIG", os.path.join(HERE, "figs"))
 VARIANTS = [("same", "same sense"), ("random", "random frozen sense"), ("learned", "learned evader")]
 POLICIES = [("skip", "linear skip"), ("gain", "gain head"), ("headless", "headless")]
@@ -148,15 +150,7 @@ def overview(name, policy, variant, bodyname, s, e):
     cfg, g, Tc, k = e["cfg"], e["g"], e["Tc"], e["k"]; cols = plt.get_cmap("tab20").colors; c = COL[policy]
     plab, vlab = dict(POLICIES)[policy], dict(VARIANTS)[variant]
     fig, axes = plt.subplots(2, 3, figsize=(17, 9.5))
-    ax = axes[0, 0]; shift = e["z"]["x_E0"][0] - e["D0"][0]
-    for j in range(cfg.n_h):
-        kk = k[0, j] + 1
-        ax.plot(*(g["xE"][0, j, :kk] - shift[j]).T, color=cols[j], lw=1.6); ax.plot(*g["xP"][0, j, :kk].T, color=cols[j], lw=1.1, ls="--")
-        ax.plot(*e["D0"][0, j], "o", color=cols[j], ms=4)
-        if e["capt"][0, j]:
-            ax.plot(*(g["xE"][0, j, k[0, j]] - shift[j]), "o", mfc="none", mec="k", ms=8)
-    ax.plot(0, 0, "s", color="k", ms=7); ax.set_aspect("equal"); ax.grid(alpha=0.3); ax.set_xlabel("x"); ax.set_ylabel("y")
-    ax.set_title("run (init 0, IC 0): evader solid, pursuer dashed, cut at capture (○)", fontsize=9)
+    torus_panel(axes[0, 0], dict(xE=g["xE"][0], xP=g["xP"][0], d=g["d"][0], x0=e["z"]["x_E0"][0]), cfg)
     ax = axes[0, 1]
     ax.scatter(e["d0"].ravel(), np.where(np.isnan(Tc), cfg.t_max, Tc).ravel(), s=5, color=c, alpha=0.5, linewidths=0, label="trained pursuer: $T_c$ (escapes at $t_{max}$)")
     xx = np.linspace(cfg.eps, np.sqrt(2), 50); ax.plot(xx, (xx - cfg.eps) / cfg.v_P, "k-", lw=1.2, label="$(|\\Delta_0| - \\varepsilon)/v_P$ (pure pursuit)")
